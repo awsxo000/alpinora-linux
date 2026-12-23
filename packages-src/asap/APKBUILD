@@ -1,0 +1,49 @@
+# ASAP (Alpine Setup Assistant Program) como pacote .apk da distro.
+# Na ISO installer ele é o instalador; no sistema instalado, o
+# assistente/verificador dos módulos.
+#
+# O código do ASAP NÃO vive neste repositório (decisão de
+# 22/12/2026): o fonte é um tarball local, asap-src.tar.gz, gerado
+# por "make asap-package ASAP_SRC=/caminho/do/checkout-do-asap",
+# que empacota o binário musl já compilado (bin/asap do checkout,
+# via "make build" no ASAP), os manifestos modules/, o frontend e
+# o install-helper.sh. Compilar o Rust dentro do abuild fica para
+# depois (exigiria cargo/rust no ambiente de build e vendoring de
+# crates); por ora o .apk é o veículo de distribuição, e a
+# compilação continua no fluxo do próprio ASAP.
+#
+# Ao atualizar a versão: ajuste pkgver/pkgrel aqui, rode
+# "make asap-package" de novo (ele regenera o tarball e os
+# checksums com "abuild checksum") e depois "make installer-iso".
+pkgname=asap
+pkgver=0.1.0
+pkgrel=3
+pkgdesc="ASAP: assistente/instalador da Minha Distro (base Alpine)"
+url="https://example.invalid/minha-distro/asap"
+arch="x86_64"
+license="MIT"
+# Binário musl estático; bash é para o install-helper.sh e para os
+# comandos dos módulos no sistema instalado.
+depends="bash"
+options="!check"
+source="asap-src.tar.gz"
+builddir="$srcdir/asap-src"
+
+package() {
+	install -Dm755 bin/asap "$pkgdir"/usr/bin/asap
+	# Helper root-owned esperado pelo modo assistente (Polkit).
+	install -Dm755 bin/asap "$pkgdir"/usr/libexec/asap-helper
+	install -Dm755 install-helper.sh \
+		"$pkgdir"/usr/lib/asap/install-helper.sh
+	mkdir -p "$pkgdir"/usr/share/asap
+	cp -R modules frontend "$pkgdir"/usr/share/asap/
+	install -Dm644 LICENSE \
+		"$pkgdir"/usr/share/licenses/asap/LICENSE
+}
+
+# Preenchido por "abuild checksum" (make asap-package). Não edite
+# à mão: se o tarball mudar e isto não, o abuild recusa o build —
+# que é exatamente a proteção que queremos.
+sha512sums="
+586c035630848d170e2ca0c8ccfc9a66abd3b48277f873ba72161f7e07b3fa04848cc89d3481704a6ea24e8df1f271fce05832fabd863524f8c6e91bf2bf448d  asap-src.tar.gz
+"

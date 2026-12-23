@@ -1,0 +1,64 @@
+# Wallpapers da Alpinora (aprovados por Wilson em 22/12/2026),
+# derivados do símbolo do ASAP: pico alpino facetado em verde-azulado,
+# neve branca, faceta verde-limão e base ardósia. Substitui o
+# plasma-workspace-wallpapers do Alpine (294 MiB, 38 wallpapers) por
+# ~1,7 MB.
+#
+# SEM temas globais próprios (decisão de Wilson em 22/12/2026 à noite,
+# corrigindo o rumo): a ideia é KDE o mais limpo possível, completo,
+# com os temas padrão do KDE. Os temas org.alpinora{.dark}.desktop que
+# existiram na 0.2.0-r0/r1 foram removidos; identidade/temas extras,
+# se houver, serão disponibilizados pelo site do projeto.
+#
+# Conteúdo do tarball (árvore espelhando o sistema de arquivos):
+# - usr/share/wallpapers/Alpinora{PicoAurora,NoiteAlpina,NevoaClara,
+#   Facetas}: 4 pacotes de wallpaper do Plasma, selecionáveis um a um.
+# - usr/share/wallpapers/Next -> AlpinoraPicoAurora: o tema global
+#   Breeze pede o wallpaper "Next" nos defaults dele; como o pacote
+#   do Plasma foi removido, o link faz o Pico Aurora ser o padrão sem
+#   tema global próprio.
+# - etc/xdg/kdeglobals: temas globais padrão do KDE para usuários
+#   novos (Breeze claro / Breeze Dark escuro), sem componentes
+#   customizados. Quem já tem ~/.config/kdeglobals mantém o seu.
+# - usr/share/sddm/themes/breeze/theme.conf.user: fundo da tela de
+#   login = Pico Aurora. Necessário porque o theme.conf do sddm-breeze
+#   aponta para /usr/share/wallpapers/Next/... do pacote removido.
+#
+# Arte: Projeto Alpinora, CC-BY-SA-4.0.
+pkgname=minha-distro-wallpapers
+pkgver=0.2.0
+pkgrel=3
+pkgdesc="Alpinora: wallpapers (KDE limpo, Breeze padrão, Pico Aurora)"
+url="https://example.invalid/minha-distro"
+arch="noarch"
+license="CC-BY-SA-4.0"
+# As imagens são WebP: sem o plugin qwebp do Qt o Plasma/SDDM não as
+# carrega (o Gwenview já puxa o pacote, mas a dependência é nossa).
+depends="qt6-qtimageformats"
+# O breeze-wallpapers (install_if do breeze, KDE 6.8) dono de
+# /usr/share/wallpapers/Next/ como diretório conflita com o nosso
+# link Next -> AlpinoraPicoAurora: o apk abortava a instalação
+# inteira ("failed to commit usr/share/wallpapers/Next: Is a
+# directory", VM v7 em 23/12/2026). Fornecemos o nome virtual para
+# ele não ser puxado; o padrão continua Pico Aurora via link.
+provides="breeze-wallpapers"
+options="!check"
+source="$pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+
+package() {
+	mkdir -p "$pkgdir"
+	cp -a "$builddir/usr" "$builddir/etc" "$pkgdir/"
+	# Normaliza modos: o tarball de origem já foi gerado num workspace
+	# com diretórios 2770 e arquivos 660; o apk aplica esses modos no
+	# destino e /usr/share/sddm/themes/breeze virava inacessível para
+	# o usuário sddm ("Main.qml: No such file or directory", tema de
+	# reserva) e os temas/wallpapers inacessíveis para o usuário
+	# desktop (sessão Plasma caindo de volta ao login) — VM do Wilson
+	# em 22/12/2026. Tudo aqui é conteúdo público do sistema.
+	find "$pkgdir" -type d -exec chmod 0755 {} +
+	find "$pkgdir" -type f -exec chmod 0644 {} +
+}
+sha512sums="
+6ad9d9fd852fa006b3e852844c0ddf955480368c48fbdb784bffac4f581e9259710da33416987262c381e47d8027c1893c2571281c97b1c871d2e0ba9082438e  minha-distro-wallpapers-0.2.0.tar.gz
+"

@@ -1,0 +1,20 @@
+# Pacotes do perfil custom (um por linha; espelhe em mkimg.custom.sh e no world do apkovl)
+bash
+bash-completion
+coreutils
+util-linux
+curl
+wget
+git
+vim
+nano
+htop
+tmux
+openssh
+chrony
+doas
+e2fsprogs
+dosfstools
+parted
+ca-certificates
+tzdata

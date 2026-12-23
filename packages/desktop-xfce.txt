@@ -1,0 +1,31 @@
+# Pacotes extras do perfil desktop (Xfce)
+# Espelhe em profiles/mkimg.desktop.sh (apks) e no world do genapkovl-desktop.sh
+xorg-server
+xf86-input-libinput
+xf86-video-vesa
+mesa-dri-gallium
+mesa-va-gallium
+eudev
+eudev-openrc
+dbus
+dbus-openrc
+elogind
+polkit
+xfce4
+xfce4-terminal
+xfce4-whiskermenu-plugin
+lightdm
+lightdm-openrc
+lightdm-gtk-greeter
+firefox-esr
+font-dejavu
+font-noto
+alsa-utils
+pipewire
+wireplumber
+networkmanager
+networkmanager-openrc
+networkmanager-wifi
+gvfs
+xdg-user-dirs
+mousepad

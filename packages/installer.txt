@@ -1,0 +1,90 @@
+# Pacotes do perfil installer (ISO instaladora direta, sem live KDE).
+# Duas listas com papéis diferentes — não confunda:
+#
+# 1) WORLD DO BOOT (abaixo): instalado na RAM ao bootar a ISO.
+#    Espelhe em /etc/apk/world no profiles/genapkovl-installer.sh.
+#    Estimativa ~970 MiB instalados (índice Alpine 3.25); alvo 2 GB
+#    de RAM. Nada de Plasma/SDDM/Dolphin aqui.
+#
+# 2) OFFLINE NA ISO (apks): KDE completo (mkimg.kde.sh, herdado —
+#    inclui minha-distro-wallpapers, do repositório local) +
+#    extras dos módulos do ASAP, listados no fim deste arquivo.
+#    Ficam em /apks na ISO e são instalados direto no disco de
+#    destino; não custam RAM no boot, só tamanho de ISO.
+#    Espelhe em profiles/mkimg.installer.sh.
+
+# --- 1) World do boot do instalador ---
+alpine-base
+asap
+bash
+coreutils
+util-linux
+util-linux-misc
+sfdisk
+lsblk
+findmnt
+blkid
+parted
+sgdisk
+e2fsprogs
+e2fsprogs-extra
+dosfstools
+grub-efi
+efibootmgr
+curl
+ca-certificates
+tzdata
+chrony
+doas
+lang
+musl-locales
+eudev
+eudev-openrc
+dbus
+dbus-openrc
+seatd
+seatd-openrc
+cage
+xkeyboard-config
+mesa-dri-gallium
+firefox-esr
+font-noto
+networkmanager
+networkmanager-openrc
+networkmanager-wifi
+networkmanager-cli
+cryptsetup
+wpa_supplicant
+wpa_supplicant-openrc
+linux-firmware-intel
+linux-firmware-brcm
+linux-firmware-ath10k
+linux-firmware-ath11k
+linux-firmware-ath12k
+linux-firmware-rtw88
+linux-firmware-rtw89
+linux-firmware-mediatek
+linux-firmware-qca
+linux-firmware-rtlwifi
+linux-firmware-realtek
+
+# --- 2) Extras offline dos módulos do ASAP (só apks, fora do world) ---
+# Conferidos nos manifestos modules/*.toml do ASAP em 22/12/2026
+# (áudio, bluetooth, energia/swap, flatpak, fontes, kde-openrc,
+# rede, nix). O que já está no KDE/base não se repete aqui.
+# polkit-common polkit-openrc
+# pipewire-openrc wireplumber-openrc pipewire-pulse-openrc
+# pipewire-alsa pipewire-jack pavucontrol-qt
+# util-linux-misc kmod elogind-openrc e2fsprogs-extra
+# flatpak flatpak-kcm flatpak-polkit
+# fontconfig font-liberation font-noto-cjk font-noto-extra
+# font-inter font-jetbrains-mono
+# plasma-activities ksystemstats aha pciutils vulkan-tools
+# wayland-utils xdpyinfo lscpu usbutils mesa-utils opencl
+# lm-sensors fwupd fwupd-openrc plasma-firewall ufw ufw-openrc
+# cups cups-client cups-filters cups-openrc avahi avahi-openrc
+# orca speech-dispatcher espeak-ng at-spi2-core py3-speech-dispatcher
+# signond signon-plugin-oauth2 signon-ui
+# kaccounts-integration kaccounts-providers
+# busybox-openrc udev-init-scripts-openrc networkmanager-cli cryptsetup
+# shadow findutils grep sed tar xz

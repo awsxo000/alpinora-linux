@@ -1,0 +1,12 @@
+# Artefatos de build da distro
+out/
+repo/
+build/
+work/
+aports/
+
+# Tarball de fontes gerado pelo make asap-package
+packages-src/asap/asap-src.tar.gz
+packages-src/asap/asap-src/
+
+*.log

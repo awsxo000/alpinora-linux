@@ -1,0 +1,42 @@
+# Meta-pacote da distro: depende da lista curada do KDE Plasma.
+# Publicar uma nova versão deste pacote = atualizar o conjunto de
+# pacotes de todos os sistemas instalados via "apk upgrade".
+# Mantenha esta lista sincronizada com packages/kde-plasma.txt.
+pkgname=minha-distro-desktop
+pkgver=0.1.0
+pkgrel=2
+pkgdesc="Minha Distro: ambiente desktop KDE Plasma (meta-pacote)"
+url="https://example.invalid/minha-distro"
+arch="noarch"
+license="MIT"
+depends="
+	plasma-desktop plasma-workspace kwin kscreen powerdevil
+	systemsettings kinfocenter kmenuedit
+	sddm sddm-openrc sddm-weston weston-shell-kiosk
+	weston-backend-drm sddm-breeze sddm-kcm
+	breeze breeze-icons breeze-gtk kde-gtk-config
+	kdeplasma-addons minha-distro-wallpapers
+	ocean-sound-theme plasma-welcome
+	plasma-nm plasma-pa plasma-disks
+	plasma-browser-integration
+	networkmanager networkmanager-openrc networkmanager-wifi
+	bluez bluez-openrc bluedevil upower udisks2
+	polkit polkit-elogind polkit-kde-agent-1
+	kwallet kwallet-pam kwalletmanager ksshaskpass pinentry-qt
+	xdg-desktop-portal-kde
+	xwayland mesa-dri-gallium mesa-va-gallium
+	eudev eudev-openrc dbus dbus-openrc elogind
+	openrc-settingsd openrc-settingsd-openrc
+	pipewire pipewire-pulse wireplumber alsa-utils
+	dolphin konsole kitty btop kate ark flameshot gwenview okular kcalc
+	kde-cli-tools kio-extras kio-fuse
+	firefox-esr
+	font-noto font-dejavu font-noto-emoji
+	lang musl-locales xdg-user-dirs
+	"
+options="!check"
+builddir="$srcdir"
+
+package() {
+	mkdir -p "$pkgdir"
+}

@@ -1,0 +1,108 @@
+# Lista CURADA de pacotes do KDE Plasma 6.8 (Alpine 3.25)
+# Não usamos o meta-pacote plasma-desktop-meta do Alpine: listamos cada
+# componente para controlar exatamente o que entra na distro.
+# Espelhe em profiles/mkimg.kde.sh (apks) e no world do genapkovl-kde.sh.
+# Exclusões conscientes da v0.1: plasma-vault, plasma-thunderbolt,
+# plasma-keyboard, print-manager/cups, kdeconnect (entram se pedirmos).
+
+# --- Sessão e gerenciador de janelas ---
+plasma-desktop
+plasma-workspace
+kwin
+kscreen
+powerdevil
+systemsettings
+kinfocenter
+kmenuedit
+
+# --- Tela de login (SDDM) ---
+sddm
+sddm-openrc
+sddm-weston
+weston-shell-kiosk
+weston-backend-drm
+sddm-breeze
+sddm-kcm
+
+# --- Tema e integração ---
+breeze
+breeze-icons
+breeze-gtk
+kde-gtk-config
+kdeplasma-addons
+# Wallpapers/identidade da Alpinora (pacote nosso, ~1,7 MB) no lugar do
+# plasma-workspace-wallpapers do Alpine (294 MiB). Aprovado por Wilson
+# em 22/12/2026. Não está nos repos oficiais: gere com
+# "make wallpapers-package" antes de buildar a ISO (live ou instaladora).
+minha-distro-wallpapers
+ocean-sound-theme
+plasma-welcome
+
+# --- Rede, áudio, energia, dispositivos ---
+plasma-nm
+plasma-pa
+plasma-disks
+plasma-browser-integration
+networkmanager
+networkmanager-openrc
+networkmanager-wifi
+bluez
+bluez-openrc
+bluedevil
+upower
+udisks2
+
+# --- Segurança e sessão ---
+polkit
+polkit-elogind
+polkit-kde-agent-1
+kwallet
+kwallet-pam
+kwalletmanager
+ksshaskpass
+pinentry-qt
+xdg-desktop-portal-kde
+
+# --- Base gráfica e serviços ---
+xwayland
+mesa-dri-gallium
+mesa-va-gallium
+eudev
+eudev-openrc
+dbus
+dbus-openrc
+elogind
+openrc-settingsd
+openrc-settingsd-openrc
+pipewire
+pipewire-pulse
+wireplumber
+alsa-utils
+
+# --- Aplicativos ---
+# Captura de tela: Flameshot (decisão de Wilson em 22/12/2026; o
+# Spectacle saiu). Sem Discover do Alpine: a loja é o Discover via
+# Nix/Home Manager (módulo Flatpak + Discover), só com backend
+# Flatpak/KNewStuff/fwupd, sem backend de pacotes do sistema.
+dolphin
+konsole
+kitty
+btop
+kate
+ark
+flameshot
+gwenview
+okular
+kcalc
+kde-cli-tools
+kio-extras
+kio-fuse
+firefox-esr
+
+# --- Fontes e idioma ---
+font-noto
+font-dejavu
+font-noto-emoji
+lang
+musl-locales
+xdg-user-dirs
