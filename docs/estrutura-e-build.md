@@ -5,12 +5,9 @@ O projeto vive em **dois repositórios**:
 - [`alpinora-linux`](https://github.com/awsxo000/alpinora-linux) — a
   distro: perfis mkimage, listas curadas de pacotes, APKBUILDs próprios,
   scripts de build/teste e documentação.
-- [`asap`](https://github.com/awsxo000/asap) — o ASAP, assistente de
-  configuração do Alpine que, com `--installer`, é o instalador gráfico
-  da ISO (lógica/fluxo inspirados no Agama da openSUSE, visual próprio —
-  ver `docs/estudo-agama-instalador.md` e
-  `docs/relatorio-instalador-v7.md`). A distro consome o ASAP como
-  pacote `.apk` no repositório local da ISO.
+- [`asap`](https://github.com/awsxo000/asap) — o nosso instalador
+  próprio, em repo separado; a distro o consome como pacote `.apk` no
+  repositório local da ISO.
 
 Estrutura deste repo:
 
@@ -60,5 +57,4 @@ build (`build/`) e o tarball de fontes do ASAP gerado pelo
 `make asap-package`. O tarball dos wallpapers
 (`packages-src/minha-distro-wallpapers/*.tar.gz`, referenciado pelo
 APKBUILD) também é binário e fica fora: quem clonar precisa regenerá-lo
-a partir das imagens do pacote. No repo do ASAP, fontes/logo embutidos
-do frontend seguem a mesma regra.
+a partir das imagens do pacote. Os binários do instalador seguem a mesma regra no repo dele.

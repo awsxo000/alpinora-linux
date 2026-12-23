@@ -14,21 +14,12 @@ desktop.
 
 **ISO instaladora direta, sem live KDE** — o live do Alpine instala os
 pacotes em RAM e exigiria memória demais; aqui a ISO boota num ambiente
-mínimo (cage + Firefox em quiosque) com o instalador gráfico próprio,
-o [ASAP](https://github.com/awsxo000/asap) em modo `--installer`
-(lógica/fluxo inspirados no Agama da openSUSE, visual próprio), e
-instala direto no disco a partir do repositório offline da ISO, com
-meta de **2 GB de RAM**.
-
-O sistema já nasce pronto: os 9 módulos do ASAP (áudio, Bluetooth,
-rede, fontes, integração KDE/OpenRC, energia/swap, Nix + Home Manager,
-Flatpak + Discover só Flatpak e drivers OpenGL via Nix) são aplicados
-durante a instalação; os que dependem de rede concluem automaticamente
-no primeiro boot quando necessário. O instalador tem Resumo em cards
-com pendências clicáveis, seções editáveis em qualquer ordem
-(Sistema, Idioma, Rede, Armazenamento, Autenticação), rede real via
-NetworkManager, criptografia LUKS2, discos adicionais, boot options e
-interface em português, inglês e espanhol.
+mínimo (cage + Firefox em quiosque) com o **nosso instalador gráfico
+próprio** e instala direto no disco a partir do repositório offline da
+ISO, com meta de **2 GB de RAM**. O sistema já nasce pronto: áudio,
+Bluetooth, rede, fontes, integração KDE/OpenRC, energia/swap, Nix +
+Home Manager, Flatpak + Discover e OpenGL configurados durante a
+instalação (o que depende de rede conclui sozinho no primeiro boot).
 
 Estado atual e evidências de teste: `docs/relatorio-instalador-v7.md`.
 
@@ -36,8 +27,8 @@ Estado atual e evidências de teste: `docs/relatorio-instalador-v7.md`.
 
 - **Este repo** (`alpinora-linux`): a distro — perfis mkimage, listas
   curadas, APKBUILDs próprios, scripts e docs.
-- [`asap`](https://github.com/awsxo000/asap): o assistente/instalador
-  (Rust + frontend HTML/CSS/JS puro), consumido aqui como pacote.
+- [`asap`](https://github.com/awsxo000/asap): o nosso instalador
+  próprio, desenvolvido em repo separado e consumido aqui como pacote.
 
 ## Compilar
 
