@@ -45,7 +45,7 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$tmp"/etc/localtime
 
 makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 
-  Ibex Linux 0.1.0 (Desktop) — baseada em Alpine Linux 3.25
+  Ibex Linux 0.1.0 (Desktop) — baseada em última versão estável do Alpine Linux
   Sistema live: nada é salvo no disco até você instalar.
   Para instalar: abra um terminal e rode  setup-alpine
 

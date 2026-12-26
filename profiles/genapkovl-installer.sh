@@ -69,7 +69,7 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$tmp"/etc/localtime
 
 makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 
-  Ibex Linux — Instalador (base Alpine Linux 3.25)
+  Ibex Linux — Instalador (base última versão estável do Alpine Linux)
   O instalador gráfico abre sozinho nesta tela.
   Resgate/console: Ctrl+Alt+F2, root sem senha.
   Logs: /var/log/ibex-installer.log e /var/log/installer-kiosk.log

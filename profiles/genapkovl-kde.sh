@@ -49,7 +49,7 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$tmp"/etc/localtime
 
 makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 
-  Ibex Linux 0.1.0 (KDE Plasma) — baseada em Alpine Linux 3.25
+  Ibex Linux 0.1.0 (KDE Plasma) — baseada em última versão estável do Alpine Linux
   Sistema live: nada é salvo no disco até você instalar.
   Para instalar: abra o Konsole e rode  setup-alpine
 

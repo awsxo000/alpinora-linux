@@ -10,8 +10,23 @@ cd "$(dirname "$0")/.."
 ROOTFS="$PWD/build/rootfs"
 mkdir -p build out
 
-TARBALL="alpine-minirootfs-${ALPINE_VERSION}-${ARCH}.tar.gz"
+if [ -n "${ALPINE_VERSION:-}" ]; then
+	TARBALL="alpine-minirootfs-${ALPINE_VERSION}-${ARCH}.tar.gz"
+else
+	echo "==> Resolvendo o minirootfs mais recente em Alpine ${ALPINE_BRANCH}"
+	_listing_url="https://dl-cdn.alpinelinux.org/alpine/${ALPINE_BRANCH}/releases/${ARCH}/"
+	TARBALL="$(curl --proto '=https' -fsSL "$_listing_url" \
+		| grep -oE "alpine-minirootfs-[0-9][0-9.]*-${ARCH}\.tar\.gz" \
+		| sort -Vu | tail -n 1)"
+	if [ -z "$TARBALL" ]; then
+		echo "ERRO: não foi possível resolver um minirootfs em $_listing_url" >&2
+		exit 1
+	fi
+	ALPINE_VERSION="${TARBALL#alpine-minirootfs-}"
+	ALPINE_VERSION="${ALPINE_VERSION%-${ARCH}.tar.gz}"
+fi
 URL="https://dl-cdn.alpinelinux.org/alpine/${ALPINE_BRANCH}/releases/${ARCH}/${TARBALL}"
+echo "==> Base Alpine selecionada: série/versão ${ALPINE_VERSION} (canal ${ALPINE_BRANCH})"
 
 if [ ! -f "build/$TARBALL" ]; then
 	echo "==> Baixando $TARBALL"

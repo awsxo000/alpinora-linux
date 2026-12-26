@@ -29,7 +29,7 @@ Embute (perfil `netiso`, `profiles/mkimg.netiso.sh` +
   (`netiso=1`, `local_repo=...`); o serviço do ASAP sobe com
   `ASAP_NETISO=1`.
 
-Baixa na instalação, dos repositórios oficiais **v3.25
+Baixa na instalação, dos repositórios oficiais da **série estável atual
 main+community**: todo o sistema de destino do ambiente escolhido
 (base + KDE/GNOME + módulos do ASAP). Estimativas do estudo:
 KDE ~1,83 GiB, GNOME ~1,54 GiB de download de pacotes apk. Desde
@@ -41,7 +41,7 @@ nascer completo no primeiro login; o `asap-firstboot` ficou só
 como fallback se um módulo falhar no meio. A instalação demora
 mais (o download que era escondido no primeiro boot passa para a
 tela de instalação, com progresso no log). O sistema instalado
-aponta só para os repositórios estáveis v3.25.
+aponta só para os repositórios estáveis da série atual.
 
 ## Rede é obrigatória
 
@@ -54,7 +54,7 @@ perder a configuração, e o aviso de novo na confirmação final.
 
 ## Tamanho estimado
 
-Medido sobre os índices oficiais v3.25 (24/12/2026): o fechamento
+Medido sobre os índices oficiais da série usada na medição (24/12/2026): o fechamento
 dos `apks` do perfil soma **~649 MiB de `.apk`** (274 pacotes, já
 com kernel e firmwares); o apkovl com o repo embutido mediu
 **12 MB** gerado de verdade. Com boot/EFI/modloop, a ISO deve

@@ -82,7 +82,7 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$tmp"/etc/localtime
 
 makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 
-  Ibex Linux — Instalador netiso (base Alpine Linux 3.25)
+  Ibex Linux — Instalador netiso (base última versão estável do Alpine Linux)
   O sistema é baixado durante a instalação: conecte a rede.
   O instalador gráfico abre sozinho nesta tela.
   Resgate/console: Ctrl+Alt+F2, root sem senha.
@@ -419,7 +419,7 @@ EOF
 # Pacotes instalados no boot do instalador — SÓ o ambiente do
 # instalador. Precisam estar também em "apks" (mkimg.netiso.sh ou
 # mkimg.custom.sh). Espelho documentado em packages/netiso.txt.
-# Estimativa: ~1,1 GiB instalados (índice v3.25).
+# Estimativa: ~1,1 GiB instalados (índice da série estável atual).
 mkdir -p "$tmp"/etc/apk
 makefile root:root 0644 "$tmp"/etc/apk/world <<EOF
 alpine-base

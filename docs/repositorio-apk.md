@@ -4,7 +4,7 @@ Estado em 25/12/2026: **não existe** infraestrutura nem URL pública
 para o repositório próprio. Nada aqui inventa domínio: as variáveis
 abaixo nascem vazias em `config.env` e, vazias, o comportamento é
 exatamente o de hoje (sistema instalado só com os repositórios
-oficiais do Alpine v3.25; pacotes próprios chegam pela netiso).
+oficiais da série estável atual do Alpine; pacotes próprios chegam pela netiso).
 
 ## O que vai no repositório
 
@@ -30,9 +30,9 @@ Layout publicado (o que o `apk` espera):
 Em `config.env` (ou no ambiente do build):
 
 ```sh
-IBEX_REPO_URL="https://<host>/ibex/v3.25"          # sem barra final
+IBEX_REPO_URL="https://<host>/ibex/<serie-estavel>"          # sem barra final
 IBEX_REPO_KEY_FILE="/caminho/chave-publica.rsa.pub"
-IBEX_REPO_PUBLISH_TARGET="usuario@host:/srv/www/ibex/v3.25"
+IBEX_REPO_PUBLISH_TARGET="usuario@host:/srv/www/ibex/<serie-estavel>"
 ```
 
 Efeitos, só quando `IBEX_REPO_URL` **e** `IBEX_REPO_KEY_FILE`

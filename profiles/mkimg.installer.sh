@@ -22,7 +22,7 @@
 #   do Ibex Linux, herdado da lista do KDE): make wallpapers-package.
 #
 # RAM: o world do instalador soma ~970 MiB instalados (medido pelo
-# índice APKINDEX do Alpine 3.25: firefox-esr ~266 MiB, llvm/mesa
+# índice APKINDEX da série estável atual do Alpine: firefox-esr ~266 MiB, llvm/mesa
 # ~225 MiB, firmwares Wi-Fi ~240 MiB, resto ~240 MiB), contra
 # ~2,9 GiB do live KDE. Com kernel/initramfs e o Firefox rodando,
 # o alvo realista é 2 GB de RAM; 1 GB não fecha com Firefox+Mesa+

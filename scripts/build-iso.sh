@@ -144,6 +144,18 @@ elif ls "$HOME"/.config/abuild/*.rsa >/dev/null 2>&1; then
 	BUILD_AS_ROOT=1
 fi
 
+if [ "$APORTS_BRANCH" = "latest-stable" ] || [ -z "$APORTS_BRANCH" ]; then
+	echo "==> Resolvendo a branch estável mais recente do aports"
+	APORTS_BRANCH="$(git ls-remote --heads https://gitlab.alpinelinux.org/alpine/aports.git \
+		| sed -n 's#.*refs/heads/\([0-9][0-9.]*-stable\)$#\1#p' \
+		| sort -Vu | tail -n 1)"
+	if [ -z "$APORTS_BRANCH" ]; then
+		echo "ERRO: não foi possível resolver uma branch *-stable do aports." >&2
+		exit 1
+	fi
+	echo "==> Branch aports selecionada: $APORTS_BRANCH"
+fi
+
 echo "==> Baixando aports ($APORTS_BRANCH${APORTS_COMMIT:+ @ $APORTS_COMMIT})"
 # Pin (APORTS_COMMIT em config.env): build reproduzivel busca e
 # confere ESTE commit, nao a ponta movel da branch. Falha de fetch

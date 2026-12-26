@@ -4,7 +4,7 @@ O Alpine Linux, pronto para o desktop — leve, estável e limpo.
 Em desenvolvimento (alfa, sem download público ainda).
 Site: https://ibex-linux.pages.dev/
 
-O Ibex Linux é uma distribuição desktop baseada no **Alpine Linux 3.25**
+O Ibex Linux é uma distribuição desktop baseada na **última versão estável do Alpine Linux**
 (x86_64, OpenRC, musl, apk), com **KDE Plasma** (padrão) ou **GNOME**,
 escolhidos durante a instalação — o mais limpo possível, mas completo:
 temas padrão do ambiente, ferramentas fundamentais bem integradas ao
@@ -37,10 +37,7 @@ em `docs/`.
 ## Repositórios
 
 - **Este repo** — a distro: perfis mkimage, listas curadas, APKBUILDs
-  próprios, scripts e docs. O repositório no GitHub ainda se chama
-  [`awsxo000/alpinora-linux`](https://github.com/awsxo000/ibex-linux)
-  (nome anterior à renomeação para Ibex Linux em 24/12/2026; renomear
-  o repositório é decisão pendente do Wilson — a URL acima é a real).
+  próprios, scripts e docs.
 - [`asap`](https://github.com/awsxo000/ibex-installer): o ASAP (assistente) e o
   Ibex Installer, desenvolvidos em repo separado e consumidos aqui
   como pacote (`make asap-package ASAP_SRC=/caminho/do/ibex-installer`).
@@ -82,3 +79,7 @@ só a distro).
 - `docs/instalador-direto.md` — desenho da ISO instaladora direta
 - `docs/estudo-agama-instalador.md` — estudo do Agama e plano do instalador
 - `docs/idiomas-e-teclados-agama.md` — cobertura de idiomas/teclados
+
+## Política da base Alpine
+
+O Ibex não é preso a uma versão específica do Alpine no texto público. A política é acompanhar a última série estável do Alpine disponível no momento da construção da mídia. O canal `latest-stable` é resolvido no build, enquanto a série efetivamente usada em cada instalação deve ser registrada e mantida coerente — nunca misturada silenciosamente com outra série. Relatórios históricos podem citar a versão que foi testada naquela rodada.

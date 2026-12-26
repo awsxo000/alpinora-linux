@@ -9,7 +9,7 @@
 # instalador (cage + Firefox + ASAP + NetworkManager + firmwares de
 # rede + ferramentas de disco/boot), que é também o world do
 # genapkovl-netiso.sh. O sistema de destino vem dos repositórios
-# oficiais v3.25 (main+community) na hora da instalação; por isso a
+# oficiais da série estável atual (main+community) na hora da instalação; por isso a
 # rede é obrigatória e o instalador bloqueia sem ela.
 #
 # Pacotes próprios NÃO vão em "apks": o
@@ -20,7 +20,7 @@
 # a partir de repo/), que o backend
 # adiciona como repositório ao instalar no disco de destino.
 #
-# Tamanho estimado (índice v3.25, 24/12/2026): fechamento dos apks
+# Tamanho estimado (índice da série estável usada na rodada de 24/12/2026): fechamento dos apks
 # abaixo ~649 MiB de .apk (274 pacotes, já com kernel e firmwares de
 # Wi-Fi); ISO total ~1,0–1,15 GiB com boot/EFI/modloop e o repo
 # embutido (~11 MiB) — cabe num arquivo do GitHub Releases (<2 GiB),

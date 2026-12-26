@@ -1,4 +1,4 @@
-# Lista CURADA de pacotes do KDE Plasma 6.8 (Alpine 3.25)
+# Lista CURADA de pacotes do KDE Plasma 6.8 (série estável atual do Alpine)
 # Não usamos o meta-pacote plasma-desktop-meta do Alpine: listamos cada
 # componente para controlar exatamente o que entra na distro.
 # Espelhe em profiles/mkimg.kde.sh (apks) e no world do genapkovl-kde.sh.

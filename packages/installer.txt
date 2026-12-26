@@ -3,7 +3,7 @@
 #
 # 1) WORLD DO BOOT (abaixo): instalado na RAM ao bootar a ISO.
 #    Espelhe em /etc/apk/world no profiles/genapkovl-installer.sh.
-#    Estimativa ~970 MiB instalados (índice Alpine 3.25); alvo 2 GB
+#    Estimativa ~970 MiB instalados (índice série estável atual do Alpine); alvo 2 GB
 #    de RAM. Nada de Plasma/SDDM/Dolphin aqui.
 #
 # 2) OFFLINE NA ISO (apks): KDE completo (mkimg.kde.sh, herdado —
