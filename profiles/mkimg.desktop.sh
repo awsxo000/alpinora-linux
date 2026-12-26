@@ -3,7 +3,7 @@
 profile_desktop() {
 	profile_custom
 	profile_abbrev="desktop"
-	title="Alpinora Desktop (Xfce)"
+	title="Ibex Linux Desktop (Xfce)"
 	desc="Distribuição desktop baseada em Alpine Linux.
 		Ambiente Xfce, LightDM, Firefox e NetworkManager.
 		Use setup-alpine para instalar no disco."

@@ -11,12 +11,12 @@ profile_custom() {
 		[ "$_p" = "network-extras" ] || printf '%s ' "$_p"
 	done)
 	profile_abbrev="custom"
-	title="Alpinora (custom)"
+	title="Ibex Linux (custom)"
 	desc="Distribuição baseada em Alpine Linux.
 		ISO live com ferramentas essenciais, SSH e rede via DHCP.
 		Use setup-alpine para instalar no disco."
 	arch="x86_64 aarch64"
-	hostname="minha-distro"
+	hostname="ibex"
 	apkovl="genapkovl-custom.sh"
 
 	# Pacotes incluídos na ISO (ficam disponíveis em /apks no boot).

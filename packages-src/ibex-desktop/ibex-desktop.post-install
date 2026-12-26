@@ -1,0 +1,28 @@
+#!/bin/sh
+# Repositório APK próprio do Ibex Linux (docs/repositorio-apk.md).
+# Só age se a config foi embutida no pacote no build
+# (IBEX_REPO_URL + IBEX_REPO_KEY_FILE definidos; ver APKBUILD).
+# Sem config embutida — o padrão enquanto não há URL pública —
+# este script não toca em nada.
+set -eu
+
+conf=/usr/share/ibex/repo.env
+[ -f "$conf" ] || exit 0
+# shellcheck disable=SC1090
+. "$conf"
+[ -n "${IBEX_REPO_URL:-}" ] || exit 0
+
+# Chave pública embutida -> /etc/apk/keys/ (sem ela o apk recusa
+# o índice assinado do repositório).
+for key in /usr/share/ibex/keys/*.rsa.pub; do
+	[ -f "$key" ] || continue
+	install -Dm644 "$key" "/etc/apk/keys/$(basename "$key")"
+done
+
+# URL em /etc/apk/repositories, uma única vez (idempotente:
+# post-install roda a cada upgrade do meta-pacote).
+touch /etc/apk/repositories
+if ! grep -qxF "$IBEX_REPO_URL" /etc/apk/repositories; then
+	printf '%s\n' "$IBEX_REPO_URL" >> /etc/apk/repositories
+fi
+exit 0

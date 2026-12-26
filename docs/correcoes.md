@@ -158,3 +158,87 @@ fotos dele, diagnosticados e corrigidos aqui:
   elimina as duas formas conhecidas de falhar nesse desenho.
 - Avisos de clock skew no boot: relógio da VM, sem causa nossa
   identificada; só registrado.
+
+## 23/12/2026 — Discover/barra/menu, Flatpak e boot limpo
+
+Diagnóstico e correção no ASAP (ver CHANGELOG dele): ambiente Nix semeado no sistema antes do primeiro login, placeholder do Discover, pin one-time na barra, hostname estático padrão, ESP passno 0, hwclock explícito + systohc na instalação. Clock skew residual = RTC da VM em hora local (configurar RTC em UTC na VM). Aguardando rebuild da ISO e prova na VM do Wilson.
+
+## 23/12/2026 — Sessão Weston no SDDM e greeter em inglês
+
+Foto do Wilson: seletor do login com "Plasma (Wayland)" e "Weston",
+greeter em inglês. Causa: o Weston é o compositor do greeter Wayland
+do SDDM (`sddm-weston` + `weston-shell-kiosk`, necessários) e o pacote
+`weston` instala `/usr/share/wayland-sessions/weston.desktop`, que o
+SDDM oferecia como sessão. Correção sem remover o Weston: SDDM lê
+sessões de `/usr/share/alpinora/{wayland-,x}sessions` (só o link
+`plasma.desktop`; xsessions vazio esconde Xorg futuro) — gravado pelo
+instalador, pelo meta-pacote `minha-distro-desktop` pkgrel 3 (chega
+via `apk upgrade`) e pelo perfil live. Idioma: o serviço OpenRC do
+SDDM não lê `/etc/locale.conf`; instalador grava `/etc/conf.d/sddm`
+com `LANG`/`LANGUAGE` do idioma instalado + `plasma-localerc` do
+usuário `sddm`. Verify do instalador confere sessões e idioma.
+Aguardando prova na VM com ISO nova.
+
+## 24/12/2026 — Apps Nix no primeiro login: módulos de rede na instalação
+
+No notebook real (GNOME pela netiso), o `asap-firstboot` concluiu
+(Nix/Flatpak/Mesa, OBS+btop no perfil), mas a sessão aberta antes da
+conclusão não mostrava o OBS na grade/busca; após relogin apareceu.
+Causa temporal: a sessão nasce antes de os apps existirem e a grade
+não percebe a chegada. Wilson aprovou a correção definitiva mesmo
+alongando a instalação: na netiso, Nix + Home Manager, Flatpak e
+OpenGL concluem durante a instalação (lote do helper no chroot do
+destino, progresso no log, `max-jobs = 1` pelo orçamento de RAM),
+sistema completo já no primeiro login; `asap-firstboot` só como
+fallback de falha no meio (preparado antes de cada tentativa,
+marcadores encolhem a lista, sem pendências o serviço nasce
+desligado). Env semeado/placeholders/refresh seguem como rede de
+segurança. Mesma rodada: logout ausente no menu do GNOME
+(usuário/sessão únicos) corrigido com `always-show-log-out=true` no
+dconf de sistema; `rc-status --crashed` com `asap-firstboot` após
+sucesso corrigido com `zap` no ramo de sucesso. Detalhes e
+validação no CHANGELOG do ASAP. Sem ISO nova nesta rodada
+(acumulando); prova em VM/hardware na próxima ISO.
+
+## Nix opt-in desligado por padrão (24/12/2026)
+
+Decisão do Wilson: Nix desligado por padrão na Alpinora, ativação
+explícita no instalador ou depois (boas-vindas/ASAP). Implementado
+nos fontes do ASAP (`docs/NIX-OPT-IN.md` lá): cartão "Ativar o Nix"
+desligado, Resumo/estimativa refletindo a escolha, gate no backend;
+sem ativação, Flatpak nativo + Flathub, GNOME Software/btop/Mesa
+nativos, Discover (KDE) e OBS ausentes sem placeholder; com
+ativação, fluxo atual durante a instalação. Propostas aguardando o
+sim do Wilson: Discover nativo do Alpine no KDE sem Nix e OBS
+nativo/Flatpak sem Nix. Sem ISO nova; prova nos dois caminhos na
+próxima ISO.
+
+- Correção de rumo (24/12/2026): lojas sempre nativas — Discover
+  do Alpine somente com o backend Flatpak no KDE, GNOME Software
+  no GNOME — e ativar o Nix não traz pacotes de aplicativo (sem
+  OBS/Discover via Home Manager; `home.packages` vazio). Detalhe
+  no ASAP, `docs/NIX-OPT-IN.md`.
+
+## Rodada de melhorias verificadas (fases 1–5) + integração (25/12/2026)
+
+- Teclado de console de verdade nos três perfis gráficos:
+  `kbd-bkeymaps` espelhado em world (`genapkovl-*`), `apks`
+  (`mkimg.*`) e listas `packages/*.txt` (installer, netiso e KDE);
+  `genapkovl-kde.sh` corrigido de `keymap="/etc/keymap/..."` (variável
+  minúscula e caminho que ninguém cria) para
+  `KEYMAP="/usr/share/bkeymaps/br/br-abnt2.bmap.gz"`, mesmo padrão
+  installer/netiso. A troca de teclado na interface aplica na sessão
+  e no console na hora (backend do ASAP).
+- Microcode no sistema instalado: `intel-ucode` entrou na base
+  x86_64 do instalador (e nos `apks` do perfil installer offline);
+  o AMD já vinha do `linux-firmware`. O GRUB carrega os dois via
+  `GRUB_EARLY_INITRD_LINUX_STOCK` — detalhe e prova pendente em
+  `docs/secure-boot-e-microcode.md`.
+- Energia real (`/sys/class/power_supply`) alimenta o aviso de
+  bateria; job de instalação interrompido por reinício do backend
+  volta como `interrupted` com checkpoint/log, sem retomada
+  automática. Secure Boot segue sem assinatura (desativar no
+  firmware) e o repositório APK próprio segue plano sem URL —
+  `docs/secure-boot-e-microcode.md` e `docs/repositorio-apk.md`.
+- Sem ISO nova nesta rodada; prova em VM/hardware na próxima
+  (teclado do instalador, bateria, `dmesg | grep microcode`).

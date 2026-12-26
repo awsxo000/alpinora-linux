@@ -42,11 +42,13 @@ qemu-system-x86_64 \
 	-boot d \
 	-device virtio-gpu-pci \
 	-device virtio-net-pci,netdev=net0 \
-	-netdev user,id=net0,hostfwd=tcp::2222-:22 \
+	-netdev user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22 \
 	-device qemu-xhci \
 	-device usb-tablet \
 	$DISK_ARG \
 	"$@"
 # SSH para a VM (após definir senha do root no live): ssh -p 2222 root@localhost
+# O hostfwd escuta só em 127.0.0.1 do host: a VM de teste (live com
+# sshd) não fica exposta para a rede local.
 # Para instalar no disco virtual: DISK=disco.qcow2 sh scripts/test-qemu.sh
 # e, já no desktop, abra o Konsole e rode: setup-alpine

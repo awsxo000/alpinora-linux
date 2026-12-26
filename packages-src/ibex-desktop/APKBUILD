@@ -1,0 +1,91 @@
+# Meta-pacote da distro: depende da lista curada do KDE Plasma.
+# Publicar uma nova versão deste pacote = atualizar o conjunto de
+# pacotes de todos os sistemas instalados via "apk upgrade".
+# Mantenha esta lista sincronizada com packages/kde-plasma.txt.
+pkgname=ibex-desktop
+pkgver=0.1.0
+pkgrel=5
+pkgdesc="Ibex Linux: ambiente desktop KDE Plasma (meta-pacote)"
+url="https://ibex-linux.pages.dev/"
+arch="noarch"
+license="MIT"
+depends="
+	plasma-desktop plasma-workspace kwin kscreen powerdevil
+	systemsettings kinfocenter kmenuedit
+	sddm sddm-openrc sddm-weston weston-shell-kiosk
+	weston-backend-drm sddm-breeze sddm-kcm
+	breeze breeze-icons breeze-gtk kde-gtk-config
+	kdeplasma-addons ibex-wallpapers
+	ocean-sound-theme plasma-welcome
+	plasma-nm plasma-pa plasma-disks
+	plasma-browser-integration
+	networkmanager networkmanager-openrc networkmanager-wifi
+	bluez bluez-openrc bluedevil upower udisks2
+	polkit polkit-elogind polkit-kde-agent-1
+	kwallet kwallet-pam kwalletmanager ksshaskpass pinentry-qt
+	xdg-desktop-portal-kde
+	xwayland mesa-dri-gallium mesa-va-gallium
+	eudev eudev-openrc dbus dbus-openrc elogind
+	openrc-settingsd openrc-settingsd-openrc
+	pipewire pipewire-pulse wireplumber alsa-utils
+	dolphin konsole kitty btop kate ark flameshot gwenview okular kcalc
+	kde-cli-tools kio-extras kio-fuse
+	firefox-esr
+	font-noto font-dejavu font-noto-emoji
+	lang musl-locales xdg-user-dirs kbd-bkeymaps
+	"
+options="!check"
+# post-install: só age se a config do repositório próprio tiver
+# sido embutida no pacote (ver package() e docs/repositorio-apk.md).
+install="$pkgname.post-install"
+builddir="$srcdir"
+
+package() {
+	# Só Plasma (Wayland) no seletor do SDDM: o Weston é o compositor
+	# do greeter (sddm-weston) e o pacote dele instala
+	# weston.desktop em /usr/share/wayland-sessions. O SDDM passa a
+	# ler sessões dos diretórios próprios do Ibex Linux (só o link
+	# plasma.desktop; xsessions vazio esconde sessão Xorg futura).
+	# O instalador grava o mesmo em ibex-installer.conf; este arquivo
+	# cobre sistemas que recebem a correção via apk upgrade.
+	install -d "$pkgdir"/usr/share/ibex/wayland-sessions \
+		"$pkgdir"/usr/share/ibex/xsessions \
+		"$pkgdir"/etc/sddm.conf.d
+	ln -s ../../wayland-sessions/plasma.desktop \
+		"$pkgdir"/usr/share/ibex/wayland-sessions/plasma.desktop
+	cat > "$pkgdir"/etc/sddm.conf.d/10-ibex-sessions.conf <<-EOF
+	[Wayland]
+	SessionDir=/usr/share/ibex/wayland-sessions
+
+	[X11]
+	SessionDir=/usr/share/ibex/xsessions
+	EOF
+	chmod 0644 "$pkgdir"/etc/sddm.conf.d/10-ibex-sessions.conf
+
+	# Repositório APK próprio (docs/repositorio-apk.md): só embute
+	# config+chave pública se IBEX_REPO_URL e IBEX_REPO_KEY_FILE
+	# estiverem definidos no ambiente do build (config.env os
+	# define vazios por padrão — sem URL pública ainda, nada é
+	# inventado e o pacote sai exatamente como antes). Com os
+	# dois, o post-install adiciona a URL em
+	# /etc/apk/repositories e a chave em /etc/apk/keys/.
+	if [ -n "${IBEX_REPO_URL:-}" ] || [ -n "${IBEX_REPO_KEY_FILE:-}" ]; then
+		case "${IBEX_REPO_URL:-}" in
+		https://*) ;;
+		*)
+			echo "ERRO: IBEX_REPO_URL deve ser https://... (veio: '${IBEX_REPO_URL:-}')" >&2
+			return 1
+			;;
+		esac
+		if [ -z "${IBEX_REPO_KEY_FILE:-}" ] || [ ! -f "$IBEX_REPO_KEY_FILE" ]; then
+			echo "ERRO: IBEX_REPO_KEY_FILE não aponta para a chave pública (.rsa.pub)" >&2
+			return 1
+		fi
+		install -d "$pkgdir"/usr/share/ibex/keys
+		printf 'IBEX_REPO_URL=%s\n' "$IBEX_REPO_URL" \
+			> "$pkgdir"/usr/share/ibex/repo.env
+		chmod 0644 "$pkgdir"/usr/share/ibex/repo.env
+		install -Dm644 "$IBEX_REPO_KEY_FILE" \
+			"$pkgdir/usr/share/ibex/keys/$(basename "$IBEX_REPO_KEY_FILE")"
+	fi
+}

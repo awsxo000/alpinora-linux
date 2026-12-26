@@ -3887,7 +3887,7 @@ const MODULE_TRANSLATIONS = {
   "Verificar serviço e dispositivos de rede": "Check service and network devices",
   "Registra o estado final do serviço, a situação geral da conexão e os dispositivos detectados pelo NetworkManager.": "Records the final service status, overall connection state, and devices detected by NetworkManager.",
   "Instala o Nix daemon e configura um ambiente declarativo do usuário.": "Installs the Nix daemon and configures a declarative user environment.",
-  "Instala Nix no Alpine sem instalar o pacote sudo, configura o daemon no OpenRC, fixa os canais nixos-26.05/release-26.05 e aplica um home.nix inicial com Home Manager e perfis modernos do Nix.": "Installs Nix on Alpine without installing the sudo package, configures the daemon in OpenRC, pins the nixos-26.05/release-26.05 channels, and applies an initial home.nix with Home Manager and modern Nix profiles.",
+  "Instala Nix no Alpine sem instalar o pacote sudo, configura o daemon no OpenRC, fixa os canais nixos-26.11/release-26.11 e aplica um home.nix inicial com Home Manager e perfis modernos do Nix.": "Installs Nix on Alpine without installing the sudo package, configures the daemon in OpenRC, pins the nixos-26.11/release-26.11 channels, and applies an initial home.nix with Home Manager and modern Nix profiles.",
   "doas disponível": "doas available",
   "curl para o instalador Nix": "curl for the Nix installer",
   "Bash para o instalador Nix": "Bash for the Nix installer",
@@ -3902,7 +3902,7 @@ const MODULE_TRANSLATIONS = {
   "Preservar arquivos do usuário": "Preserve user files",
   "Move .profile e .bashrc existentes para backups .asap-backup antes do primeiro install/switch do Home Manager.": "Moves existing .profile and .bashrc files to .asap-backup backups before the first Home Manager install/switch.",
   "Configurar canais estáveis compatíveis": "Configure compatible stable channels",
-  "Configura nixos-26.05 e home-manager release-26.05 no usuário desktop e valida NIX_PATH pelo perfil de canais compatível com XDG.": "Configures nixos-26.05 and home-manager release-26.05 for the desktop user and validates NIX_PATH using the XDG-compatible channel profile.",
+  "Configura nixos-26.11 e home-manager release-26.11 no usuário desktop e valida NIX_PATH pelo perfil de canais compatível com XDG.": "Configures nixos-26.11 and home-manager release-26.11 for the desktop user and validates NIX_PATH using the XDG-compatible channel profile.",
   "Instalar e aplicar o Home Manager": "Install and apply Home Manager",
   "Instala o Home Manager como usuário desktop, grava o home.nix inicial e declara somente o btop como pacote adicional padrão.": "Installs Home Manager as the desktop user, writes the initial home.nix, and declares only btop as the default additional package.",
   "Configurar Bash como shell de login": "Configure Bash as the login shell",
@@ -5008,7 +5008,7 @@ function viewAbout() {
   const version = `<section class="card about-compact-card"><div class="card-head"><div><h2>Versão</h2></div></div><div class="card-body"><dl class="kv"><dt>Versão</dt><dd class="mono">v${esc(state.health.version)}</dd><dt>Interface</dt><dd>SPA local sem build</dd><dt>Backend</dt><dd>Rust · axum</dd><dt>Porta</dt><dd class="mono">${state.health.port}</dd><dt>Execução</dt><dd>Real</dd></dl></div></section>`;
   const principles = `<section class="card about-compact-card"><div class="card-head"><div><h2>Princípios</h2></div></div><div class="card-body"><div class="note-list"><div class="note">${icon("i-shield")}<span>Execução real só após confirmação.</span></div><div class="note">${icon("i-terminal")}<span>Comandos visíveis antes de rodar.</span></div><div class="note">${icon("i-modules")}<span>Módulos independentes e sem efeitos escondidos.</span></div><div class="note">${icon("i-book")}<span>Documentação evolui junto com o código.</span></div></div></div></section>`;
   const moduleDocs = `<a class="card about-doc-shortcut" href="#/about/docs"><span class="icon-tile">${icon("i-book")}</span><span class="about-doc-copy"><strong>Documentação dos módulos</strong><small>Abrir documentação dos módulos</small></span>${icon("i-arrow")}</a>`;
-  const projectDocs = `<a class="card about-doc-shortcut" href="https://github.com/awsxo000/asap/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="icon-tile">${icon("i-book")}</span><span class="about-doc-copy"><strong>Documentação do projeto</strong><small>Abrir documentação do projeto</small></span>${icon("i-external")}</a>`;
+  const projectDocs = `<a class="card about-doc-shortcut" href="https://github.com/awsxo000/ibex-installer/tree/main/docs" target="_blank" rel="noopener noreferrer"><span class="icon-tile">${icon("i-book")}</span><span class="about-doc-copy"><strong>Documentação do projeto</strong><small>Abrir documentação do projeto</small></span>${icon("i-external")}</a>`;
   const all = `<div class="about-grid">${intro}${version}${principles}${moduleDocs}${projectDocs}</div>`;
   if (window.innerWidth > 860) return pageDeck("about", [all]);
   return pageDeck("about", [

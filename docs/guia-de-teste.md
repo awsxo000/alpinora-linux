@@ -1,4 +1,4 @@
-# Guia de teste rápido — Minha Distro (KDE Plasma)
+# Guia de teste rápido — Ibex Linux (KDE Plasma)
 
 Para testar a ISO sem perder tempo: confira o arquivo, monte a VM do
 jeito certo e saiba o que esperar em cada etapa.
@@ -8,8 +8,8 @@ jeito certo e saiba o que esperar em cada etapa.
 A ISO tem 1,5–1,9 GB. Se o download corromper, o boot trava sem
 explicação — vale conferir o SHA256 antes:
 
-- **Windows (PowerShell):** `Get-FileHash .\minha-distro-*.iso -Algorithm SHA256`
-- **Linux/macOS:** `sha256sum minha-distro-*.iso`
+- **Windows (PowerShell):** `Get-FileHash .\ibex-*.iso -Algorithm SHA256`
+- **Linux/macOS:** `sha256sum ibex-*.iso`
 
 Compare com o SHA256 que acompanha a ISO. Se não bater, baixe de novo.
 
@@ -32,9 +32,9 @@ no modo live o sistema instala os pacotes na memória.
 dá 8 GB e 4 núcleos:
 
 ```sh
-sh scripts/test-qemu.sh out/minha-distro-0.1.0-kde-x86_64.iso
+sh scripts/test-qemu.sh out/ibex-0.1.0-kde-x86_64.iso
 # para também ter um disco e testar a instalação:
-DISK=disco.qcow2 sh scripts/test-qemu.sh out/minha-distro-0.1.0-kde-x86_64.iso
+DISK=disco.qcow2 sh scripts/test-qemu.sh out/ibex-0.1.0-kde-x86_64.iso
 ```
 
 **VirtualBox:** crie a VM como Linux 64-bit, ative EFI em
@@ -42,7 +42,7 @@ Sistema → Placa-mãe, marque "Habilitar VT-x/AMD-V aninhado" se
 disponível, vídeo VMSVGA com 128 MB e aceleração 3D.
 
 **Pendrive:** grave com Ventoy, balenaEtcher ou `dd`
-(`sudo dd if=minha-distro-*.iso of=/dev/sdX bs=4M status=progress`,
+(`sudo dd if=ibex-*.iso of=/dev/sdX bs=4M status=progress`,
 trocando `sdX` pelo seu pendrive — confira duas vezes, o `dd` apaga
 o disco de destino). Dê boot pelo pendrive (menu de boot da BIOS/UEFI,
 geralmente F12, F8 ou Esc).

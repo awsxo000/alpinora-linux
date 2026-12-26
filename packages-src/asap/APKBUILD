@@ -17,9 +17,9 @@
 # checksums com "abuild checksum") e depois "make installer-iso".
 pkgname=asap
 pkgver=0.1.0
-pkgrel=3
-pkgdesc="ASAP: assistente/instalador da Minha Distro (base Alpine)"
-url="https://example.invalid/minha-distro/asap"
+pkgrel=12
+pkgdesc="ASAP (assistente) + Ibex Installer do Ibex Linux (base Alpine)"
+url="https://ibex-linux.pages.dev/"
 arch="x86_64"
 license="MIT"
 # Binário musl estático; bash é para o install-helper.sh e para os
@@ -31,8 +31,13 @@ builddir="$srcdir/asap-src"
 
 package() {
 	install -Dm755 bin/asap "$pkgdir"/usr/bin/asap
-	# Helper root-owned esperado pelo modo assistente (Polkit).
-	install -Dm755 bin/asap "$pkgdir"/usr/libexec/asap-helper
+	# Ibex Installer: o mesmo binário, nome do instalador.
+	ln -s asap "$pkgdir"/usr/bin/ibex-installer
+	# Helper root-owned esperado pelo modo assistente (Polkit):
+	# symlink para o mesmo binário root-owned, sem cópia duplicada
+	# (~2 MB a menos e impossível divergir do /usr/bin/asap).
+	install -d "$pkgdir"/usr/libexec
+	ln -s ../bin/asap "$pkgdir"/usr/libexec/asap-helper
 	install -Dm755 install-helper.sh \
 		"$pkgdir"/usr/lib/asap/install-helper.sh
 	mkdir -p "$pkgdir"/usr/share/asap
@@ -45,5 +50,5 @@ package() {
 # à mão: se o tarball mudar e isto não, o abuild recusa o build —
 # que é exatamente a proteção que queremos.
 sha512sums="
-586c035630848d170e2ca0c8ccfc9a66abd3b48277f873ba72161f7e07b3fa04848cc89d3481704a6ea24e8df1f271fce05832fabd863524f8c6e91bf2bf448d  asap-src.tar.gz
+0df9d364fca12cb9d52d5d72a3833dfbd31156888147b982fe2be6b646bc358835c52d2ec73bbfcbd75b8c203c507224ea762cd24c8db19139e0922a296a93c3  asap-src.tar.gz
 "

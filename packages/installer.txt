@@ -7,7 +7,7 @@
 #    de RAM. Nada de Plasma/SDDM/Dolphin aqui.
 #
 # 2) OFFLINE NA ISO (apks): KDE completo (mkimg.kde.sh, herdado —
-#    inclui minha-distro-wallpapers, do repositório local) +
+#    inclui ibex-wallpapers, do repositório local) +
 #    extras dos módulos do ASAP, listados no fim deste arquivo.
 #    Ficam em /apks na ISO e são instalados direto no disco de
 #    destino; não custam RAM no boot, só tamanho de ISO.
@@ -29,6 +29,9 @@ sgdisk
 e2fsprogs
 e2fsprogs-extra
 dosfstools
+xfsprogs
+btrfs-progs
+f2fs-tools
 grub-efi
 efibootmgr
 curl
@@ -46,6 +49,7 @@ seatd
 seatd-openrc
 cage
 xkeyboard-config
+kbd-bkeymaps
 mesa-dri-gallium
 firefox-esr
 font-noto
@@ -67,6 +71,8 @@ linux-firmware-mediatek
 linux-firmware-qca
 linux-firmware-rtlwifi
 linux-firmware-realtek
+linux-firmware-amdgpu
+linux-firmware-rtl_nic
 
 # --- 2) Extras offline dos módulos do ASAP (só apks, fora do world) ---
 # Conferidos nos manifestos modules/*.toml do ASAP em 22/12/2026
@@ -87,4 +93,8 @@ linux-firmware-realtek
 # signond signon-plugin-oauth2 signon-ui
 # kaccounts-integration kaccounts-providers
 # busybox-openrc udev-init-scripts-openrc networkmanager-cli cryptsetup
+# xfsprogs btrfs-progs f2fs-tools (ferramentas dos FS escolhidos no
+# instalador: world p/ formatar + apks p/ instalar no destino)
 # shadow findutils grep sed tar xz
+# intel-ucode (microcode Intel da base instalada x86_64; o AMD vem
+# do linux-firmware já herdado — ver docs/secure-boot-e-microcode.md)

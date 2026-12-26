@@ -1,0 +1,95 @@
+# Pacotes do perfil netiso (instalador mínimo, sistema baixado na
+# instalação). Desenho: docs/netiso.md.
+#
+# 1) WORLD DO BOOT (abaixo): instalado na RAM ao bootar a ISO.
+#    Espelhe em /etc/apk/world no profiles/genapkovl-netiso.sh e em
+#    "apks" no profiles/mkimg.netiso.sh. Estimativa ~1,1 GiB
+#    instalados (índice Alpine v3.25); alvo 2 GB de RAM.
+#
+# 2) NÃO vai na ISO: o sistema de destino (KDE/GNOME e
+#    módulos) — baixa dos repositórios oficiais v3.25
+#    main+community durante a instalação. Rede obrigatória.
+#
+# 3) REPO LOCAL EMBUTIDO (apkovl, /usr/share/ibex/netiso-repo):
+#    asap + ibex-wallpapers + ibex-desktop (de
+#    repo/, via make asap-package/wallpapers-package/
+#    desktop-package).
+
+# Firmware de GPU AMD (amdgpu) + rede cabeada Realtek (rtl_nic)
+# entraram em 25/12/2026: sem amdgpu o instalador pode ficar sem
+# aceleração/display correto em AMD; sem rtl_nic, sem rede cabeada
+# Realtek (e a netiso exige rede). Impacto medido no índice local
+# v3.25: amdgpu 30.981.875 B de .apk / 30.923.964 B instalados,
+# rtl_nic 81.021 B / 75.695 B — ~31 MB a mais na ISO e no world
+# em RAM. No sistema INSTALADO não muda nada: o backend já instala
+# o meta-pacote linux-firmware completo (common_packages).
+#
+# --- 1) World do boot do instalador ---
+alpine-base
+asap
+bash
+coreutils
+util-linux
+util-linux-misc
+sfdisk
+lsblk
+findmnt
+blkid
+parted
+sgdisk
+e2fsprogs
+e2fsprogs-extra
+dosfstools
+xfsprogs
+btrfs-progs
+f2fs-tools
+grub
+grub-bios
+grub-efi
+efibootmgr
+syslinux
+curl
+ca-certificates
+alpine-keys
+tzdata
+chrony
+doas
+lang
+musl-locales
+eudev
+eudev-openrc
+dbus
+dbus-openrc
+seatd
+seatd-openrc
+cage
+xkeyboard-config
+kbd-bkeymaps
+mesa-dri-gallium
+firefox-esr
+font-noto
+networkmanager
+networkmanager-openrc
+networkmanager-wifi
+networkmanager-cli
+cryptsetup
+wpa_supplicant
+wpa_supplicant-openrc
+linux-firmware-intel
+linux-firmware-brcm
+linux-firmware-ath10k
+linux-firmware-ath11k
+linux-firmware-ath12k
+linux-firmware-rtw88
+linux-firmware-rtw89
+linux-firmware-mediatek
+linux-firmware-qca
+linux-firmware-rtlwifi
+linux-firmware-realtek
+linux-firmware-amdgpu
+linux-firmware-rtl_nic
+
+# --- 1b) Só "apks" (não instalados no boot; kernel/boot) ---
+# linux-lts mkinitfs linux-firmware-none openrc busybox-openrc
+# shadow findutils grep sed tar xz
+# (+ o herdado de profile_custom/profile_standard)

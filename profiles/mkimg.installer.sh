@@ -18,8 +18,8 @@
 #   22/12/2026 — se um módulo ganhar pacote novo, adicione aqui e
 #   em packages/installer.txt), e (c) o pacote "asap", que vem do
 #   repositório local (make asap-package), não dos repos oficiais.
-#   O mesmo vale para minha-distro-wallpapers (wallpapers/identidade
-#   da Alpinora, herdado da lista do KDE): make wallpapers-package.
+#   O mesmo vale para ibex-wallpapers (wallpapers/identidade
+#   do Ibex Linux, herdado da lista do KDE): make wallpapers-package.
 #
 # RAM: o world do instalador soma ~970 MiB instalados (medido pelo
 # índice APKINDEX do Alpine 3.25: firefox-esr ~266 MiB, llvm/mesa
@@ -33,9 +33,9 @@
 profile_installer() {
 	profile_kde
 	profile_abbrev="installer"
-	title="Alpinora — Instalador"
-	desc="Instalador gráfico da Alpinora (base Alpine Linux).
-		Boota direto no assistente ASAP em modo instalador, sem
+	title="Ibex Linux — Instalador"
+	desc="Instalador gráfico do Ibex Linux (base Alpine Linux).
+		Boota direto no Ibex Installer em modo instalador, sem
 		desktop live. O KDE Plasma é instalado no disco a partir
 		dos pacotes incluídos nesta ISO."
 	apkovl="genapkovl-installer.sh"
@@ -57,7 +57,8 @@ profile_installer() {
 		linux-firmware-ath12k linux-firmware-rtw88
 		linux-firmware-rtw89 linux-firmware-mediatek
 		linux-firmware-qca linux-firmware-rtlwifi
-		linux-firmware-realtek
+		linux-firmware-realtek linux-firmware-amdgpu
+		linux-firmware-rtl_nic
 		polkit-common polkit-openrc
 		pipewire-openrc wireplumber-openrc pipewire-pulse-openrc
 		pipewire-alsa pipewire-jack pavucontrol-qt
@@ -76,7 +77,8 @@ profile_installer() {
 		kaccounts-integration kaccounts-providers
 		busybox-openrc udev-init-scripts-openrc
 		networkmanager-cli cryptsetup
+		xfsprogs btrfs-progs f2fs-tools
 		shadow findutils grep sed tar xz
-		kbd-bkeymaps
+		kbd-bkeymaps intel-ucode
 		"
 }

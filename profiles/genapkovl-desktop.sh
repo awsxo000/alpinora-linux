@@ -1,9 +1,10 @@
-#!/bin/sh -e
+#!/bin/sh
+set -eu
 # Overlay (apkovl) do perfil desktop: tudo do perfil custom + serviços
 # gráficos (dbus, elogind, udev, NetworkManager, LightDM) e um usuário
 # "live" com login automático no Xfce.
 
-HOSTNAME="$1"
+HOSTNAME="${1:-}"
 if [ -z "$HOSTNAME" ]; then
 	echo "usage: $0 hostname"
 	exit 1
@@ -44,7 +45,7 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$tmp"/etc/localtime
 
 makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 
-  Alpinora 0.1.0 (Desktop) — baseada em Alpine Linux 3.25
+  Ibex Linux 0.1.0 (Desktop) — baseada em Alpine Linux 3.25
   Sistema live: nada é salvo no disco até você instalar.
   Para instalar: abra um terminal e rode  setup-alpine
 
@@ -91,6 +92,16 @@ if ! id live >/dev/null 2>&1; then
 	# definir uma senha com "passwd" se quiser travar a sessão.
 	passwd -d live >/dev/null 2>&1 || true
 fi
+EOF
+
+# sshd do live: contas live/root nascem sem senha; senha vazia nunca
+# autentica e tentativas são limitadas, explicitamente — sem depender
+# do padrão do OpenSSH. Quem definir senha no live continua podendo
+# entrar por SSH (fluxo de teste), mas a mídia não nasce aberta.
+mkdir -p "$tmp"/etc/ssh/sshd_config.d
+makefile root:root 0644 "$tmp"/etc/ssh/sshd_config.d/10-ibex-live.conf <<'EOF'
+PermitEmptyPasswords no
+MaxAuthTries 3
 EOF
 
 # Pacotes instalados automaticamente no boot do live.

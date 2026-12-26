@@ -1,11 +1,12 @@
-#!/bin/sh -e
+#!/bin/sh
+set -eu
 # Overlay (apkovl) do perfil KDE: serviços gráficos (dbus, elogind, udev,
 # NetworkManager, Bluetooth, SDDM), usuário live com login automático e
 # modificações funcionais (teclado ABNT2, idioma pt_BR). O visual segue
 # os temas padrão do KDE. As modificações ficam em /etc/skel, para
 # valerem para o live e para usuários criados depois da instalação.
 
-HOSTNAME="$1"
+HOSTNAME="${1:-}"
 if [ -z "$HOSTNAME" ]; then
 	echo "usage: $0 hostname"
 	exit 1
@@ -48,16 +49,18 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$tmp"/etc/localtime
 
 makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 
-  Alpinora 0.1.0 (KDE Plasma) — baseada em Alpine Linux 3.25
+  Ibex Linux 0.1.0 (KDE Plasma) — baseada em Alpine Linux 3.25
   Sistema live: nada é salvo no disco até você instalar.
   Para instalar: abra o Konsole e rode  setup-alpine
 
 EOF
 
-# Teclado ABNT2 no console
+# Teclado ABNT2 no console. A variável do serviço loadkmap é
+# KEYMAP (maiúscula) e o mapa vem direto do kbd-bkeymaps —
+# /etc/keymap ninguém cria no live (mesmo padrão installer/netiso).
 mkdir -p "$tmp"/etc/conf.d
 makefile root:root 0644 "$tmp"/etc/conf.d/loadkmap <<EOF
-keymap="/etc/keymap/br-abnt2.bmap.gz"
+KEYMAP="/usr/share/bkeymaps/br/br-abnt2.bmap.gz"
 EOF
 
 # Idioma padrão pt_BR
@@ -128,8 +131,17 @@ plugins=ifupdown,keyfile
 managed=true
 EOF
 
-# SDDM: login automático do usuário live na sessão Plasma (Wayland)
-mkdir -p "$tmp"/etc/sddm.conf.d
+# SDDM: login automático do usuário live na sessão Plasma (Wayland).
+# Só Plasma no seletor: o Weston é o compositor do greeter
+# (sddm-weston) e o pacote dele instala weston.desktop em
+# /usr/share/wayland-sessions — o SDDM lê sessões dos diretórios
+# próprios do Ibex Linux, só com o link plasma.desktop. Greeter em
+# pt-BR via /etc/conf.d/sddm (o serviço não lê /etc/locale.conf).
+mkdir -p "$tmp"/etc/sddm.conf.d "$tmp"/etc/conf.d \
+	"$tmp"/usr/share/ibex/wayland-sessions \
+	"$tmp"/usr/share/ibex/xsessions
+ln -sf ../../wayland-sessions/plasma.desktop \
+	"$tmp"/usr/share/ibex/wayland-sessions/plasma.desktop
 makefile root:root 0644 "$tmp"/etc/sddm.conf.d/10-autologin.conf <<EOF
 [Autologin]
 User=live
@@ -138,12 +150,22 @@ Relogin=false
 
 [Theme]
 Current=breeze
+
+[Wayland]
+SessionDir=/usr/share/ibex/wayland-sessions
+
+[X11]
+SessionDir=/usr/share/ibex/xsessions
+EOF
+makefile root:root 0644 "$tmp"/etc/conf.d/sddm <<EOF
+export LANG=pt_BR.UTF-8
+export LANGUAGE=pt_BR:pt:en
 EOF
 
 # Visual: temas padrão do KDE, sem forçar esquema de cores nem ícones.
 # (Decisão do Wilson em 21/12/2026: visual próximo do KDE padrão, sem
-# retematizar.) A identidade da Alpinora entra pelo pacote
-# minha-distro-wallpapers (no world abaixo): wallpapers próprios com
+# retematizar.) A identidade do Ibex Linux entra pelo pacote
+# ibex-wallpapers (no world abaixo): wallpapers próprios com
 # Pico Aurora padrão via link wallpapers/Next, temas globais padrão
 # do KDE (Breeze) via /etc/xdg/kdeglobals do pacote e fundo do SDDM.
 # Sem tema global próprio (decisão de Wilson em 22/12/2026). Por isso não
@@ -216,6 +238,16 @@ start() {
 }
 EOF
 
+# sshd do live: contas live/root nascem sem senha; senha vazia nunca
+# autentica e tentativas são limitadas, explicitamente — sem depender
+# do padrão do OpenSSH. Quem definir senha no live continua podendo
+# entrar por SSH (fluxo de teste), mas a mídia não nasce aberta.
+mkdir -p "$tmp"/etc/ssh/sshd_config.d
+makefile root:root 0644 "$tmp"/etc/ssh/sshd_config.d/10-ibex-live.conf <<'EOF'
+PermitEmptyPasswords no
+MaxAuthTries 3
+EOF
+
 # Pacotes instalados automaticamente no boot do live.
 # Precisam estar também na lista "apks" do mkimg.kde.sh / mkimg.custom.sh.
 mkdir -p "$tmp"/etc/apk
@@ -260,7 +292,7 @@ breeze-icons
 breeze-gtk
 kde-gtk-config
 kdeplasma-addons
-minha-distro-wallpapers
+ibex-wallpapers
 ocean-sound-theme
 plasma-welcome
 plasma-nm
@@ -318,6 +350,7 @@ font-noto-emoji
 lang
 musl-locales
 xdg-user-dirs
+kbd-bkeymaps
 EOF
 
 rc_add devfs sysinit

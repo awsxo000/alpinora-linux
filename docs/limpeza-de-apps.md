@@ -18,7 +18,7 @@ tamanhos reais (pacote isolado, sem contar dependências exclusivas dele).
 
 | Pacote | Tamanho | Por que pode sair |
 |---|---|---|
-| ~~plasma-workspace-wallpapers~~ | ~~294 MiB~~ | **Resolvido em 22/12/2026** (ver seção abaixo): substituído pelo pacote próprio `minha-distro-wallpapers` (~1,7 MB). |
+| ~~plasma-workspace-wallpapers~~ | ~~294 MiB~~ | **Resolvido em 22/12/2026** (ver seção abaixo): substituído pelo pacote próprio `ibex-wallpapers` (~1,7 MB). |
 | plasma-welcome | 3,2 MiB | Tela de boas-vindas do primeiro boot. Bonita, mas dispensável. |
 | ocean-sound-theme | 2,1 MiB | Sons do sistema. Muita gente desativa. |
 | kdeplasma-addons | 10 MiB | Widgets extras (clima, notas etc.). O Plasma funciona sem. |
@@ -51,7 +51,7 @@ plasma-pa, SDDM + breeze, fontes Noto.
   3.25) como captura de tela padrão, em todas as listas consistentes
   (packages/kde-plasma.txt, profiles/mkimg.kde.sh — o installer herda
   os apks —, world do genapkovl-kde.sh, meta-pacote
-  minha-distro-desktop r1 e lista do destino no `plan.rs` do ASAP,
+  ibex-desktop r1 e lista do destino no `plan.rs` do ASAP,
   incluindo `flameshot-lang` no lugar de `spectacle-lang`).
   PrintScreen abre `flameshot gui` (ação Capture do
   org.flameshot.Flameshot.desktop): padrão no `/etc/skel` do perfil
@@ -100,19 +100,19 @@ No modo live, os pacotes são instalados na RAM durante o boot. Cada
 do usuário. A meta é a ISO caber confortável num pendrive de 4 GB e o
 live rodar bem com 4 GB de RAM.
 
-## Wallpapers próprios da Alpinora (decisão de Wilson, 22/12/2026)
+## Wallpapers próprios do Ibex Linux (decisão de Wilson, 22/12/2026)
 
 Wilson aprovou a primeira leva de wallpapers próprios e mandou
 empacotar: `plasma-workspace-wallpapers` (294 MiB instalados,
 309.099.121 bytes no índice do Alpine 3.25) saiu de todas as listas
 (packages/kde-plasma.txt, profiles/mkimg.kde.sh — o installer herda —,
-world do genapkovl-kde.sh, meta-pacote minha-distro-desktop r2 e lista
+world do genapkovl-kde.sh, meta-pacote ibex-desktop r2 e lista
 do destino no `plan.rs` do ASAP) e entrou o pacote nosso
-`minha-distro-wallpapers` 0.2.0 (~1,7 MB instalados): Pico Aurora
+`ibex-wallpapers` 0.2.0 (~1,7 MB instalados): Pico Aurora
 (padrão, via link wallpapers/Next), Noite Alpina, Névoa Clara e
 Facetas, e fundo do SDDM. Sem temas globais próprios: Wilson corrigiu
 o rumo em 22/12/2026 à noite — KDE limpo com temas padrão Breeze;
-os temas org.alpinora{.dark}.desktop da 0.2.0-r0/r1 foram removidos
+os temas org.ibex{.dark}.desktop da 0.2.0-r0/r1 foram removidos
 na r2, e identidade extra vai pelo site do projeto. Economia: ~293 MiB instalados e ~307 MB de download na ISO.
 Nenhum pacote do KDE depende de plasma-workspace-wallpapers
 (conferido no APKINDEX: plasma-desktop/plasma-workspace/breeze não o

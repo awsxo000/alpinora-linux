@@ -17,10 +17,10 @@ que queremos garantir.
 
 ## Nível 2 — Meta-pacote próprio (pronto para ativar)
 
-`packages-src/minha-distro-desktop/APKBUILD` é um pacote nosso, versionado,
+`packages-src/ibex-desktop/APKBUILD` é um pacote nosso, versionado,
 que depende da lista curada. Quando ele estiver publicado no nosso
 repositório (nível 3), o `world` do sistema passa a conter só
-`minha-distro-desktop`, e atualizar a distro vira publicar uma nova versão
+`ibex-desktop`, e atualizar a distro vira publicar uma nova versão
 desse pacote: `apk upgrade` nos sistemas instalados acompanha.
 
 ## Nível 3 — Repositório próprio com correções

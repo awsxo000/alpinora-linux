@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalação Ibex Linux — protótipo</title>
+<style>
+:root{
+  --teal:#0f7b6c;--teal2:#0a5f53;--teal-soft:#e3f2ee;--accent:#0f7b6c;--lime:#a8d93a;--ring:0 0 0 3px rgba(15,123,108,.18);
+  --bg:#f3f5f3;--panel:#fff;--panel2:#f8faf8;--text:#0f1814;--muted:#6b7a72;
+  --border:#e1e6e2;--warn:#f7c948;--warn-text:#5c4300;--danger:#b3401e;
+  --ok:#177a3c;--radius:16px;--shadow:0 18px 50px rgba(10,50,45,.22);--gutter:28px;--content:1040px;
+}
+html[data-theme="dark"]{
+  --bg:#0d1412;--panel:#131c19;--panel2:#16211d;--text:#eaf2ee;--muted:#8d9d95;--teal:#2bbfa5;--teal2:#43d3b9;--accent:#2bbfa5;--ring:0 0 0 3px rgba(43,191,165,.22);
+  --border:#24322d;--teal-soft:#12312b;--shadow:0 18px 50px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:var(--ring)}
+.app{height:100vh;display:flex;flex-direction:column}
+/* ---------- barra superior ---------- */
+.topbar{height:56px;flex:0 0 56px;background:linear-gradient(90deg,#0a5f53,#0f7b6c 62%,#128a76);position:relative;color:#fff;display:flex;align-items:center;gap:12px;padding:0 var(--gutter)}
+.topbar .logo{width:32px;height:32px;flex:0 0 32px}
+.topbar h1{font-size:17px;font-weight:600;letter-spacing:.1px;white-space:nowrap}
+.topbar .spacer{flex:1}
+.asap-sign{font-size:11px;font-weight:800;letter-spacing:.14em;color:#dff5ee;border-left:1px solid rgba(255,255,255,.35);padding-left:12px}
+.top-menu-btn{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:none;border:0;border-radius:9px;color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.top-menu-btn:hover{background:rgba(255,255,255,.16)}
+.power-menu{position:absolute;right:var(--gutter);top:62px;z-index:60;min-width:250px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:7px;display:none}
+.power-menu.on{display:block}
+.power-menu .menu-h{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:8px 12px 4px}
+.power-menu button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;padding:10px 12px;border-radius:9px;text-align:left;font-size:14px;color:var(--text);cursor:pointer}
+.power-menu button:hover{background:var(--panel2)}
+.icon-btn{background:transparent;border:0;color:#fff;width:36px;height:36px;border-radius:9px;font-size:19px;line-height:1}
+.icon-btn:hover{background:rgba(255,255,255,.16)}
+/* ---------- corpo ---------- */
+.body{flex:1;display:flex;min-height:0}
+.steps{width:248px;flex:0 0 248px;background:var(--panel);border-right:1px solid var(--border);padding:28px 16px;display:flex;flex-direction:column;gap:4px}
+.step{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;border:0;background:transparent;text-align:left;color:var(--muted);font-size:14.5px;width:100%}
+.step .n{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--panel2);color:var(--muted);display:grid;place-items:center;font-size:13px;font-weight:600}
+.step.active{background:var(--teal-soft);color:var(--text);font-weight:600}
+.step.active .n{background:var(--teal);color:#fff}
+.step.done{color:var(--text)}
+.step.done .n{background:var(--ok);color:#fff}
+.step:disabled{cursor:default;opacity:.75}
+main{flex:1;min-width:0;padding:32px var(--gutter) 20px;overflow:hidden;position:relative}
+.screen{display:none;height:100%;max-width:var(--content);margin:0 auto;animation:fade .28s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.title{font-size:23px;font-weight:650;margin-bottom:26px}
+h3.sec{font-size:16.5px;font-weight:650;margin:20px 0 10px}
+h3.sec:first-of-type{margin-top:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.link{background:none;border:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:0;font-size:14px}
+.link:hover{color:var(--teal2)}
+/* boas-vindas */
+.welcome-grid{display:grid;grid-template-columns:minmax(340px,520px) 1fr;gap:56px;align-items:start}
+.field-label{font-weight:600;font-size:14.5px;padding-top:9px}
+.welcome-row{display:grid;grid-template-columns:110px 1fr;gap:18px;margin-bottom:22px}
+.search{position:relative}
+.search input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--border);border-radius:9px;background:var(--panel)}
+.search::before{content:"⌕";position:absolute;left:12px;top:7px;font-size:17px;color:var(--muted)}
+.listbox{margin-top:8px;border:1px solid var(--border);border-radius:10px;background:var(--panel);height:252px;overflow-y:auto;padding:5px}
+.listbox button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 12px;border:0;background:transparent;border-radius:7px;text-align:left;font-size:14.5px}
+.listbox button:hover{background:var(--panel2)}
+.listbox button.active{background:var(--panel2);outline:2px solid var(--teal,#0f7b6c);outline-offset:-2px}
+.listbox button.sel{background:var(--teal-soft);font-weight:600}
+.listbox .check{color:var(--teal);font-weight:700}
+.kbd-line{display:flex;gap:16px;align-items:center;padding-top:9px}
+.kbd-code{background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:2px 10px;font-weight:600}
+.machine-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px}
+.machine-card h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:14px}
+.machine-card dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;font-size:14px}
+.machine-card dt{color:var(--muted)}
+.machine-card dd{font-weight:550;text-align:right}
+.net-ok{color:var(--ok);font-weight:650}
+/* cards de ambiente */
+.de-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.de-card{border:2px solid var(--border);border-radius:var(--radius);background:var(--panel);padding:0;overflow:hidden;text-align:left;transition:border-color .15s,box-shadow .15s}
+.de-card.sel{border-color:var(--teal);box-shadow:0 8px 26px rgba(11,110,99,.16)}
+.de-shot{height:104px;position:relative}
+.de-shot.kde{background:linear-gradient(160deg,#123f4d,#0b6e63 60%,#37a58c)}
+.de-shot.gnome{background:linear-gradient(160deg,#2c2a4a,#5b4a8a 60%,#9a7bc8)}
+.de-shot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:rgba(10,20,18,.45);backdrop-filter:blur(3px)}
+.de-shot .win{position:absolute;left:26px;top:22px;width:150px;height:74px;border-radius:9px;background:rgba(255,255,255,.92);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.de-shot .win::before{content:"";display:block;height:16px;border-radius:9px 9px 0 0;background:rgba(11,110,99,.35)}
+.de-body{padding:16px 20px 18px}
+.de-body b{font-size:16.5px}
+.de-body .tag{float:right;font-size:11.5px;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:3px 9px;border-radius:999px}
+.de-body p{color:var(--muted);font-size:13.5px;margin-top:6px;line-height:1.5}
+.sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 44px;margin-top:6px}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:7px}
+.field input[type=text],.field input[type=password]{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--panel)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.hint.bad{color:var(--danger);font-weight:600}
+.switch-row{display:flex;align-items:flex-start;gap:14px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px}
+.switch-row .txt{flex:1}
+.switch-row b{font-size:15px}
+.switch-row p{color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:4px}
+.switch{position:relative;width:48px;height:27px;flex:0 0 48px;border-radius:999px;border:0;background:#b9c6c3;transition:background .18s;margin-top:2px}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .18s}
+.switch[aria-checked="true"]{background:var(--teal)}
+.switch[aria-checked="true"]::after{left:24px}
+/* método */
+.dest{font-size:15px;margin-bottom:6px}
+.dest b{font-weight:650}
+.radio{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border:1px solid var(--border);border-radius:12px;background:var(--panel);margin-bottom:12px;cursor:pointer;text-align:left;width:100%}
+.radio.sel{border-color:var(--teal);background:var(--teal-soft)}
+.radio .dot{width:19px;height:19px;flex:0 0 19px;border-radius:50%;border:2px solid var(--muted);margin-top:1px;position:relative}
+.radio.sel .dot{border-color:var(--teal)}
+.radio.sel .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--teal)}
+.radio b{font-size:15px}
+.radio p{color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.5}
+/* armazenamento */
+.fs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.fs-card{border:2px solid var(--border);border-radius:12px;background:var(--panel);padding:15px 16px;text-align:left}
+.fs-card.sel{border-color:var(--teal);background:var(--teal-soft)}
+.fs-card b{font-size:15.5px}
+.fs-card .tag{float:right;font-size:11px;font-weight:700;color:var(--teal)}
+.fs-card p{color:var(--muted);font-size:12.8px;line-height:1.5;margin-top:6px}
+.fs-card .rule{margin-top:9px;padding-top:9px;border-top:1px dashed var(--border);font-size:12.3px;color:var(--text)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px 44px}
+.bar{display:flex;height:30px;border-radius:9px;overflow:hidden;border:1px solid var(--border);font-size:11.5px;font-weight:650;color:#fff}
+.bar div{display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+.bar .efi{background:#7d8b88;flex:0 0 64px}
+.bar .root{background:var(--teal);flex:1}
+.bar .swap{background:#c98a2d;flex:0 0 110px}
+.bar .free{background:var(--panel2);color:var(--muted);flex:0 0 150px}
+.bar-cap{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:7px}
+/* resumo */
+.review-grid{display:grid;grid-template-columns:1fr;gap:2px}
+.review-item{display:flex;justify-content:space-between;gap:18px;padding:12px 2px;border-bottom:1px solid var(--border);font-size:14.5px}
+.review-item span{color:var(--muted)}
+.review-item b{text-align:right;font-weight:600}
+.pending{display:flex;align-items:center;gap:9px;margin-top:20px;font-size:14px}
+.pending .ic{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:var(--warn);color:var(--warn-text)}
+.pending.ok .ic{background:var(--ok);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:10px 26px;font-weight:600;font-size:14.5px;border:1px solid transparent}
+.btn-primary{background:#0f7b6c;color:#fff;box-shadow:0 6px 18px -8px rgba(15,123,108,.55)}
+.btn-primary:hover{background:#0a5f53}
+.btn-primary:disabled{background:#a9bcb8;cursor:not-allowed}
+.btn-outline{background:transparent;border-color:var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-warn{background:var(--warn);color:var(--warn-text)}
+.btn-ghost{background:none;border:0;color:var(--accent);font-weight:600;padding:10px 8px}
+.btn-ghost:disabled{color:var(--muted);cursor:not-allowed}
+/* ícones */
+.ic{width:19px;height:19px;flex:0 0 19px;color:var(--teal);vertical-align:-4px}
+.ic.sm{width:16px;height:16px;flex-basis:16px}
+.ic.lg{width:24px;height:24px;flex-basis:24px}
+h2.title,h3.sec{display:flex;align-items:center;gap:10px}
+h3.sec .ic{width:20px;height:20px;flex-basis:20px}
+.field-label,.field label{display:flex;align-items:center;gap:8px}
+.radio .ric{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--teal-soft)}
+.switch-row .ric{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:var(--teal-soft)}
+.switch-row .ric .ic{width:22px;height:22px}
+.modal header .ic{width:22px;height:22px;flex-basis:22px}
+.menu button{display:flex;align-items:center;gap:10px}
+/* rodapé */
+footer{flex:0 0 68px;background:var(--panel);border-top:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 var(--gutter);position:relative}
+footer .foot-tools{display:flex;align-items:center;gap:8px}
+.tool-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:550;color:var(--muted)}
+.tool-btn:hover{border-color:var(--border);background:var(--panel2);color:var(--text)}
+.tool-btn .ic{width:17px;height:17px;flex-basis:17px}
+.tool-btn.icon-only{padding:8px 10px}
+.lang-menu{position:absolute;left:var(--gutter);bottom:76px;z-index:60;min-width:220px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:7px;display:none}
+.lang-menu.on{display:block}
+.lang-menu .menu-h{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:8px 12px 4px}
+.lang-menu button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;padding:10px 12px;border-radius:9px;text-align:left;font-size:14px}
+.lang-menu button:hover{background:var(--panel2)}
+.lang-menu .check{margin-left:auto;color:var(--teal);font-weight:800}
+footer .foot-sign{position:absolute;left:50%;transform:translateX(-50%);font-size:12.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+footer .nav{margin-left:auto;display:flex;align-items:center;gap:16px}
+/* modais */
+.overlay{position:fixed;inset:0;background:rgba(18,30,28,.48);display:none;place-items:center;z-index:40;padding:26px}
+.overlay.on{display:grid}
+.modal{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);width:min(760px,100%);max-height:calc(100vh - 52px);overflow:hidden;display:flex;flex-direction:column;animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+.modal header{display:flex;align-items:center;gap:12px;padding:22px 28px 0}
+.modal header h3{font-size:19px;font-weight:650;flex:1}
+.modal .x{background:var(--panel2);border:0;width:32px;height:32px;border-radius:9px;font-size:15px;color:var(--muted)}
+.modal .content{padding:20px 28px;overflow-y:auto}
+.modal footer{flex:0 0 auto;border-top:0;padding:6px 28px 24px;justify-content:flex-start}
+.modal .warn-ic{color:#d99a06;font-size:20px}
+.kbd-cols{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.kbd-cols h4{font-size:13.5px;color:var(--muted);margin-bottom:10px;font-weight:600}
+.kbd-cols .listbox{height:238px;margin-top:0}
+.selected-chip{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--teal-soft);font-weight:600}
+.form-grid{display:grid;grid-template-columns:170px 1fr;gap:16px 20px;align-items:center}
+.form-grid label{font-weight:600;font-size:14px}
+.form-grid input[type=text],.form-grid select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--panel)}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--teal)}
+/* editor de armazenamento */
+.editor{position:fixed;inset:0;background:var(--bg);z-index:35;display:none;flex-direction:column}
+.editor.on{display:flex}
+.warn-band{background:var(--warn);color:var(--warn-text);font-weight:600;font-size:14px;padding:13px var(--gutter);display:flex;align-items:center;gap:10px}
+.warn-band .x{margin-left:auto;background:none;border:0;font-size:16px;color:var(--warn-text)}
+.editor-body{flex:1;display:grid;grid-template-columns:1fr 300px;gap:22px;padding:24px var(--gutter);min-height:0;width:100%;max-width:calc(var(--content) + 248px);margin:0 auto}
+.ed-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:24px 28px;overflow:hidden;position:relative}
+.ed-card h3{font-size:20px;font-weight:650}
+.crumbs{display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.crumbs button{background:none;border:0;color:var(--accent);font-weight:600;padding:0}
+table.disks{width:100%;border-collapse:collapse;margin-top:16px;font-size:14.5px}
+table.disks th{text-align:left;color:var(--muted);font-size:12.5px;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border)}
+table.disks td{padding:13px 10px;border-bottom:1px solid var(--border)}
+.disk-link{background:none;border:0;color:var(--accent);font-weight:600;padding:0}
+.dots{background:none;border:0;font-size:17px;color:var(--muted);width:32px;height:32px;border-radius:8px}
+.dots:hover{background:var(--panel2)}
+.menu{position:absolute;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:7px;min-width:250px;z-index:5;display:none}
+.menu.on{display:block}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;border-radius:8px;font-size:14px}
+.menu button:hover{background:var(--panel2)}
+.menu button.danger{color:var(--danger)}
+.menu .menu-h{font-size:12px;font-weight:700;color:var(--muted);padding:8px 12px 4px;text-transform:uppercase;letter-spacing:.06em}
+.req h4{font-size:15.5px;margin-bottom:9px}
+.req p,.req li{font-size:13.3px;color:var(--muted);line-height:1.55}
+.req ul{margin:8px 0 16px 18px}
+.editor footer{flex:0 0 72px}
+.dl{display:grid;grid-template-columns:150px 1fr;gap:11px 22px;margin:20px 0 8px;font-size:14.5px}
+.dl dt{font-weight:600}
+.dl dd{color:var(--muted)}
+/* instalação */
+.install-wrap{max-width:880px;margin:0 auto}
+.progress{height:10px;border-radius:999px;background:var(--panel2);overflow:hidden;margin:18px 0 8px}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#0a5f53,#0f7b6c 70%,#a8d93a);border-radius:999px;transition:width .5s ease}
+.term{background:#0b1412;color:#cfe2da;border-radius:14px;padding:18px 20px;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:13px;line-height:1.75;height:300px;overflow-y:auto;margin-top:18px}
+.term .ok{color:#5fd68b}.term .dim{color:#7d9991}
+.done-hero{text-align:center;padding-top:44px}
+.done-hero .ring{width:88px;height:88px;margin:0 auto 22px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center;font-size:40px;color:var(--teal)}
+.done-hero h2{font-size:25px;margin-bottom:12px}
+.done-hero p{color:var(--muted);line-height:1.6;max-width:520px;margin:0 auto 26px}
+@media (max-width:980px){.steps{width:200px;flex-basis:200px}main{padding:26px var(--gutter) 16px}footer .foot-sign{display:none}.welcome-grid{grid-template-columns:1fr;gap:24px}.machine-card{display:none}.fs-grid{grid-template-columns:1fr 1fr}}
+@media (max-height:820px){main{padding-top:24px}h2.title{margin-bottom:18px}.de-shot{height:84px}.de-body{padding:12px 18px 14px}.fs-card{padding:12px 14px}.radio{padding:11px 14px}}
+
+/* simetria (25/12/2026): mesmo respiro header->titulo em todos os passos */
+main{padding:36px var(--gutter) 20px;scrollbar-gutter:stable both-edges}
+.steps{padding:36px 16px 16px}
+h2.title{margin-bottom:18px}
+h3.sec{margin:24px 0 12px}
+.welcome-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.de-grid,.fs-grid,.sys-grid,.two-col{gap:16px}
+.machine-card,.switch-row,.ed-card{padding:20px}
+.radio{padding:14px 20px}
+footer{display:grid;grid-template-columns:1fr auto 1fr}
+footer .foot-sign{position:static;transform:none;justify-self:center}
+footer .nav{margin-left:0;justify-self:end;gap:12px}
+footer .nav .btn{min-width:128px;justify-content:center}
+.tool-btn{height:40px}
+.editor-body{padding:36px var(--gutter) 20px;gap:24px}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap}
+.chipbtn{border:1px solid var(--border);background:var(--panel);color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer}
+.chipbtn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+body.large-text{font-size:17px}
+body.high-contrast{--muted:#232b27;--border:#8fa198}
+html[data-theme="dark"] body.high-contrast{--muted:#dde7e0;--border:#6d7f75}
+
+/* revisão v4 (protótipo): rolagem, recolhíveis, neutros, atenção, falha, editor */
+.body{position:relative}
+main{overflow-y:auto}
+.screen{height:auto;min-height:100%;padding-bottom:28px}
+.scroll-hint{position:absolute;left:calc(50% + 124px);bottom:14px;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:7px;background:var(--text);color:var(--panel);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:650;box-shadow:var(--shadow);pointer-events:none;white-space:nowrap}
+.scroll-hint.on{display:inline-flex}
+details.collapse{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);margin-top:14px}
+details.collapse>summary{cursor:pointer;list-style:none;padding:15px 20px;font-weight:600;font-size:14.5px;color:var(--muted);display:flex;align-items:center;gap:10px}
+details.collapse>summary::-webkit-details-marker{display:none}
+details.collapse>summary::after{content:"▾";margin-left:auto;font-size:13px}
+details.collapse[open]>summary::after{content:"▴"}
+details.collapse .collapse-body{padding:0 20px 18px}
+details.collapse .machine-card{border:0;padding:2px 0 0}
+details.collapse .switch-row{box-shadow:none}
+details.tech{margin-top:12px}
+details.tech>summary{cursor:pointer;color:var(--accent);font-size:13.5px;font-weight:600}
+details.tech p{color:var(--muted);font-size:13px;line-height:1.55;margin-top:8px}
+.wifi-list{max-height:264px;overflow-y:auto;padding-right:4px;scrollbar-gutter:stable}
+.switch-row.unavailable .ric{background:var(--panel2);color:var(--muted)}
+.switch-row.unavailable .ic{color:var(--muted)}
+.neutral-badge{display:inline-block;margin-left:10px;vertical-align:2px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.switch:disabled{background:#c7cfcc;cursor:not-allowed;opacity:.65}
+.review-item.attention{background:rgba(247,201,72,.16);border-left:3px solid var(--warn);padding-left:12px;border-radius:8px}
+.review-item .attn{color:var(--warn-text);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-left:10px}
+html[data-theme="dark"] .review-item .attn{color:var(--warn)}
+.pending{border-radius:12px;padding:14px 16px;background:rgba(247,201,72,.16)}
+.pending.ok{background:none;padding:0}
+.preview-note{color:var(--muted);font-size:13px;line-height:1.55;margin-top:14px}
+.inst-steps{list-style:none;margin:18px 0 4px;display:grid;gap:9px}
+.inst-steps li{display:flex;align-items:center;gap:11px;color:var(--muted);font-size:14.5px}
+.inst-steps .st{width:23px;height:23px;flex:0 0 23px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--panel)}
+.inst-steps li.done{color:var(--text)}
+.inst-steps li.done .st{background:var(--ok);border-color:var(--ok);color:#fff}
+.inst-steps li.active{color:var(--text);font-weight:650}
+.inst-steps li.active .st{border-color:var(--teal);color:var(--teal);animation:pulse 1.1s ease-in-out infinite}
+.inst-steps .doing{color:var(--muted);font-size:12.5px;font-weight:600}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(15,123,108,.16)}}
+.sim-controls{margin-top:20px;border:1px dashed var(--border);border-radius:12px;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sim-controls span{color:var(--muted);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.fail-card{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--danger);border-radius:var(--radius);padding:24px 26px;margin-top:8px}
+.fail-card p{line-height:1.65;margin-top:10px}
+.fail-card .stage{color:var(--muted);font-size:13.5px}
+.table-slide{overflow-x:auto;margin-top:14px;border:1px solid var(--border);border-radius:12px;scrollbar-gutter:stable}
+table.parts{min-width:820px;width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+table.parts th{text-align:left;color:var(--muted);font-size:12.5px;font-weight:650;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--panel);white-space:nowrap}
+table.parts td{padding:12px;border-bottom:1px solid var(--border);background:var(--panel);white-space:nowrap}
+table.parts th:nth-child(1),table.parts td:nth-child(1){position:sticky;left:0;z-index:2;width:158px;min-width:158px;max-width:158px;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+table.parts th:nth-child(2),table.parts td:nth-child(2){position:sticky;left:158px;z-index:2;width:172px;min-width:172px;max-width:172px;overflow:hidden;text-overflow:ellipsis;box-shadow:8px 0 10px -8px rgba(10,50,45,.35)}
+.slide-indicator{display:flex;align-items:center;gap:12px;margin-top:10px;color:var(--muted);font-size:12.5px;font-weight:650}
+.slide-track{flex:1;height:5px;border-radius:999px;background:var(--panel2);overflow:hidden}
+.slide-thumb{height:100%;width:35%;border-radius:999px;background:var(--teal);transition:transform .12s ease}
+.plan-list{margin-top:16px;border:1px solid var(--border);border-radius:12px;padding:6px 16px}
+.plan-list .review-item:last-child{border-bottom:0}
+@media (max-height:820px){#main{padding-bottom:96px;scroll-padding-bottom:96px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 31 15 39 31H9L16 17z" fill="#eaf7ff"/><path d="M16 17 21 12l5 10-8 9H9z" fill="#0f7b6c"/><path d="M26 22l5-7 8 16H27z" fill="#064e43"/><path d="M31 20l4 4-3 7-5-9z" fill="#a8d93a"/><path d="M9 31h30l-6 10H16z" fill="#26313a"/><path d="M16 41l7-10h7l-4 10z" fill="#3c4a54"/></svg>
+    <h1 id="topTitle"></h1>
+    <div class="spacer"></div>
+    <span class="asap-sign">ASAP</span>
+    <button class="top-menu-btn" id="topMenuBtn" type="button" aria-haspopup="menu" aria-label="Energia">⋮</button>
+    <div class="power-menu" id="powerMenu" role="menu"></div>
+  </div>
+  <div class="body">
+    <nav class="steps" id="stepsNav" aria-label="Passos"></nav>
+    <main id="main"></main>
+    <div class="scroll-hint" id="scrollHint" aria-hidden="true"></div>
+  </div>
+  <footer>
+    <div class="foot-tools">
+      <button class="tool-btn" id="footLangBtn" type="button" aria-haspopup="menu"></button>
+      <button class="tool-btn" id="footKbdBtn" type="button"></button>
+      <button class="tool-btn icon-only" id="footThemeBtn" type="button"></button>
+    </div>
+    <div class="lang-menu" id="langMenu" role="menu"></div>
+    <div class="foot-sign">ASAP · Alpine Setup Assistant</div>
+    <div class="nav">
+      <button class="btn btn-outline" id="backBtn" type="button"></button>
+      <button class="btn btn-primary" id="nextBtn" type="button"></button>
+    </div>
+  </footer>
+</div>
+<div id="modalRoot"></div>
+<div id="editorRoot"></div>
+<script>
+"use strict";
+/*__I18N_START__*/
+const I18N = {
+pt:{
+installerLang:"Instalador:",keyboard:"Teclado do sistema instalado",back:"Voltar",next:"Próximo",
+titleKde:"Instalação Ibex Linux",titleGnome:"Instalação Ibex Linux",theme:"Tema claro/escuro",
+s1:"Boas-vindas",s2:"Idioma e região",s3:"Desktop",s4:"Sua conta",s5:"Terceiros",s6:"Armazenamento",s7:"Revisar",
+bootLang:"Idioma do instalador",bootKbd:"Teclado do instalador",a11y:"Acessibilidade",a11yLarge:"Texto grande",a11yLargeDesc:"Aumenta o texto da interface, na hora.",a11yContrast:"Contraste alto",a11yContrastDesc:"Reforça textos, bordas e botões, na hora.",a11yScale:"Tamanho da interface",a11yScaleDesc:"Amplia a interface inteira, na hora.",localeTitle:"Idioma e região do sistema",accountTitle:"Sua conta",tpTitle:"Pacotes de terceiros",tpLead:"Ative só o que você quer usar. Dá pra ligar depois, no sistema instalado.",flatpakTitle:"Ativar o Flatpak (Flathub)",flatpakDesc:"Flatpak com Flathub e a loja do ambiente, para instalar aplicativos Flatpak quando quiser. Nenhum vem junto.",rThird:"Terceiros",
+welcome:"Bem-vindo. Vamos instalar o Ibex Linux agora.",language:"Idioma do sistema instalado",searchLang:"Buscar idioma",
+changeKbd:"Alterar o layout do teclado do sistema",thisMachine:"Esta máquina",model:"Modelo",cpu:"Processador",ram:"Memória",disk:"Disco",video:"Vídeo",firmware:"Firmware",network:"Rede",
+timezone:"Fuso horário do sistema instalado",changeNet:"Alterar rede",netModal:"Redes Wi-Fi",netHint:"A instalação baixa o sistema da internet, então uma conexão é necessária.",netGate:"Conecte à rede para continuar — sem conexão não dá para avançar.",netOff:"Sem conexão",connectNet:"Conectar",connected:"Conectado",connecting:"Conectando…",signal:"sinal",netOn:"Conectado (Wi-Fi)",deTitle:"Qual ambiente você quer usar?",kdeDesc:"Completo e familiar, com a loja Discover para aplicativos Flatpak.",gnomeDesc:"Simples e direto, com a loja Programas para aplicativos Flatpak.",
+defaultTag:"Padrão",userTitle:"Sua conta",userName:"Nome de usuário",password:"Senha",passHint:"Pelo menos 4 caracteres. É a senha para entrar e administrar o sistema.",passBad:"A senha precisa de pelo menos 4 caracteres.",
+hostname:"Nome do computador",nixTitle:"Ativar o Nix",nixDesc:"Instala só a infraestrutura do Nix, para você instalar pacotes Nix quando quiser. Nenhum aplicativo vem junto — quem escolhe é você. Baixa cerca de 600 MiB a mais durante a instalação e pode ser ativado depois.",
+dest:"Destinação",changeDest:"Alterar destino",howInstall:"Como você gostaria de instalar?",
+erase:"Usar todo o disco",eraseDesc:"Apaga o disco selecionado.",
+alongside:"Instalar ao lado do sistema atual",alongsideDesc:"Mantém o sistema existente e usa o espaço livre do disco.",
+manual:"Particionamento manual",manualDesc:"Você define partições, pontos de montagem e tamanhos no editor de armazenamento.",
+editorLink:"Se nenhuma das opções acima for aplicável, use o editor de armazenamento para criar um particionamento personalizado antes de prosseguir.",
+fsTitle:"Sistema de arquivos da raiz",fsDefault:"Padrão",
+ext4Desc:"O mais testado e compatível. Único que pode ser reduzido depois.",ext4Rule:"Swap em arquivo e hibernação: sim.",
+xfsDesc:"Rápido com arquivos grandes. Não pode ser reduzido depois.",xfsRule:"Swap em arquivo: sim. Hibernação por arquivo: não.",
+btrfsDesc:"Moderno, com integridade de dados. Nesta instalação, sem snapshots configurados.",btrfsRule:"Swap em arquivo: não. Use partição swap.",
+f2fsDesc:"Feito para SSD e memória flash. Evite em disco rígido mecânico.",f2fsRule:"Swap em arquivo: não. Use partição swap.",
+swapTitle:"Memória swap",swapAuto:"Automática, conforme a memória da máquina",swapPart:"Partição swap dedicada (hiberna em qualquer sistema de arquivos)",
+luksTitle:"Criptografia do disco",luksDesc:"Protege a raiz com senha (LUKS2). A hibernação fica desligada com a criptografia ativa.",
+luksShort:"Proteja seus dados usando criptografia de disco. Aplica-se apenas a novas partições.",luksCheck:"Criptografar meus dados",luksPass:"Senha da criptografia",luksPassHint:"Pedida a cada inicialização, antes da tela de login. Sem ela, os dados não podem ser recuperados.",
+layoutTitle:"Como o disco vai ficar",layoutNow:"Hoje",layoutAfter:"Depois",freeSpace:"livre",
+reviewTitle:"Confira antes de instalar",rEnv:"Ambiente",rUser:"Usuário",rLang:"Idioma e teclado",rNet:"Rede",rDisk:"Disco",rMethod:"Armazenamento",rFs:"Sistema de arquivos",rSwap:"Swap",rLuks:"Criptografia",rNix:"Nix",rDownload:"Download estimado",
+on:"Ativado",off:"Desativado",yes:"Sim",no:"Não",
+allReady:"Tudo configurado.",pendingPass:"1 problema a corrigir: falta definir a senha do usuário.",goFix:"Corrigir",
+apply:"Aplicar e instalar",confirmTitle:"Apagar o disco e instalar?",confirmBody:"Todas as partições do disco selecionado serão removidas, incluindo outros sistemas operacionais, e os dados nelas serão perdidos. Faça backup do que importa antes: depois de confirmar, essa ação não pode ser desfeita.",cancel:"Cancelar",eraseInstall:"Apagar e instalar",
+installing:"Instalando o Ibex Linux…",installWait:"Não desligue o computador. O sistema é baixado e instalado agora.",
+stepDownload:"Baixando o sistema",stepBase:"Instalando o sistema base",stepDesktop:"Instalando o ambiente",stepFlatpak:"Preparando Flatpak e a loja",stepNix:"Instalando a infraestrutura do Nix",stepBoot:"Configurando a inicialização",stepVerify:"Verificando a instalação",
+doneTitle:"Instalação concluída",doneBody:"Remova o pendrive e reinicie o computador. No primeiro login, uma telinha confirma que está tudo pronto — e o resumo da instalação fica em /var/log/ibex/, consultável com ibex-logs.",
+restart:"Reiniciar agora",powerMenu:"Energia",reboot:"Reiniciar o computador",rebootTitle:"Reiniciar o computador?",rebootBody:"Reiniciar agora cancela a instalação em andamento. Nada do que você configurou aqui será aplicado.",shutdown:"Desligar o computador",shutdownTitle:"Desligar o computador?",shutdownBody:"Desligar agora cancela a instalação em andamento. Nada do que você configurou aqui será aplicado.",
+kbdModal:"Teclado do sistema instalado",kbdModalInst:"Teclado do instalador",searchKbd:"Buscar layout",suggested:"Teclados sugeridos",selectedTop:"Selecionado (topo = atual)",save:"Salvar",
+destModal:"Escolher o disco de destino",destHint:"Somente discos internos são mostrados. O pendrive de instalação nunca é apagado.",
+editorWarnTitle:"Editor de armazenamento",editorWarnBody:"O editor de armazenamento permite redimensionar, excluir e criar partições. Ele deve ser usado como um utilitário avançado e não se destina a ser usado em uma instalação típica.",
+editorWarnBold:"Todas as alterações feitas no editor de armazenamento terão efeitos imediatos.",openEditor:"Editor de armazenamento",
+edBand:"As alterações aqui valem na hora e não podem ser desfeitas.",storage:"Armazenamento",
+colId:"ID",colType:"Tipo",colPlace:"Local",colSize:"Tamanho",unformatted:"Dados não formatados",local:"Interno",
+req:"Requisitos",reqBody:"O Ibex Linux requer pelo menos 12 GB de espaço em disco.",reqBody2:"Você pode liberar espaço aqui e deixar o instalador fazer o resto, ou criar as partições manualmente.",
+reqParts:"Partições (avançado)",reqPartsBody:"Se você está configurando partições, o seguinte é requerido:",recommended:"Partições recomendadas:",
+returnInstall:"Retornar para instalação",hardDisk:"Unidade de disco rígido",capacity:"Capacidade",deviceFile:"Arquivo do dispositivo",
+createTable:"Criar tabela de partição",formatPart:"Formatar…",initDisk:"Inicializando disco",partitioning:"Particionamento",
+gptOpt:"Compatível com sistema moderno e discos rígidos > 2 TB (GPT)",mbrOpt:"Compatível com todos os sistemas e dispositivos (MBR)",noneOpt:"Sem particionamento",
+overwrite:"Sobrescrever",overwriteZeros:"Sobrescrever dados existentes com zeros (mais lento)",initialize:"Inicializar",
+formatTitle:"Formatar",name:"Nome",mount:"Ponto de montagem",type:"Tipo",encryption:"Encriptação",noEncryption:"Sem criptografia",formatBtn:"Formatar",
+menuLocal:"Armazenamento local",menuAddDisk:"Adicionar outro disco…",menuRefresh:"Atualizar lista de discos",
+methodEraseShort:"Usar todo o disco",methodAlongShort:"Ao lado do sistema atual",methodManualShort:"Manual",
+swapAutoShort:"Automática (arquivo)",swapPartShort:"Partição dedicada",gb:"GB",gibDownload:"GiB",close:"Fechar",scrollMore:"Role para ver mais",scrollNetworks:"Role para ver mais redes",attention:"Atenção",previewNote:"Pré-visualização: nada foi gravado ainda. O disco só muda depois que você confirmar o plano em \u201cAplicar e instalar\u201d.",planTitle:"Plano que será aplicado",confirmAlongTitle:"Instalar ao lado e começar?",confirmAlongBody:"O sistema atual será mantido e o espaço livre será usado para criar as partições do Ibex Linux. Faça backup do que importa antes: depois de confirmar, o disco será alterado e a ação não pode ser desfeita.",confirmManualTitle:"Aplicar o particionamento manual?",confirmManualBody:"As partições definidas no editor serão criadas, formatadas ou removidas conforme o plano abaixo. Faça backup do que importa antes: depois de confirmar, o disco será alterado e a ação não pode ser desfeita.",hibTitle:"Hibernação",hibYes:"Permitir hibernação",hibYesDesc:"Guarda a sessão no disco para retomar de onde parou.",hibNo:"Sem hibernação",hibNoDesc:"A suspensão continua disponível; a sessão não é guardada no disco.",techDetails:"Detalhes técnicos",hibTech:"O instalador escolhe automaticamente entre arquivo swap (ext4) e partição swap dedicada (demais sistemas de arquivos). Com criptografia LUKS ativa, a hibernação fica desligada.",rHib:"Hibernação",nixUnavailable:"Indisponível nesta mídia",nixUnavailableDesc:"O Nix não está disponível nesta mídia de instalação, então ele não será instalado agora. Isso não afeta o restante da instalação.",nixNotInstalled:"Nix não será instalado nesta mídia",inProgress:"em andamento",failTitle:"A instalação não foi concluída",failBefore:"Nada foi gravado no disco. Você pode voltar, ajustar as escolhas e tentar novamente.",failAfter:"O disco pode ter sido alterado e pode não iniciar como antes. Não apague nada por conta própria: tente instalar novamente ou restaure a partir do seu backup.",failRetry:"Tentar novamente",failReview:"Voltar à revisão",simLabel:"Simulação do protótipo",simFailBefore:"Simular falha antes de gravar",simFailAfter:"Simular falha depois de gravar",failStage:"Etapa em que parou",colPartition:"Partição",colUse:"Uso",colFs:"Sistema de arquivos",colMount:"Ponto de montagem",colState:"Estado",slideMore:"Deslize para ver mais",useEsp:"Inicialização (ESP)",useRoot:"Sistema",useSwap:"Memória swap",useFree:"Espaço livre",stateExisting:"Existente",espBtn:"O que é a ESP?",espTitle:"Partição de inicialização (ESP)",espShort:"É a pequena partição FAT32 que o firmware UEFI usa para iniciar o sistema. Ela precisa existir; sem ela, o computador não encontra o Ibex Linux para ligar.",espWhy:"Saiba por quê",espWhyBody:"O firmware UEFI só lê FAT32 nessa etapa, antes de qualquer sistema carregar. Ao instalar ao lado de outro sistema, a ESP existente é reutilizada sem formatar, para o outro sistema continuar iniciando. Ao usar todo o disco, uma ESP nova é criada."
+},
+en:{
+installerLang:"Installer:",keyboard:"Installed system keyboard",back:"Back",next:"Next",
+titleKde:"Ibex Linux Installation",titleGnome:"Ibex Linux Installation",theme:"Light/dark theme",
+s1:"Welcome",s2:"Language and region",s3:"Desktop",s4:"Your account",s5:"Third-party",s6:"Storage",s7:"Review",
+bootLang:"Installer language",bootKbd:"Installer keyboard",a11y:"Accessibility",a11yLarge:"Large text",a11yLargeDesc:"Makes interface text bigger, right away.",a11yContrast:"High contrast",a11yContrastDesc:"Strengthens text, borders and buttons, right away.",a11yScale:"Interface size",a11yScaleDesc:"Scales the whole interface up, right away.",localeTitle:"System language and region",accountTitle:"Your account",tpTitle:"Third-party packages",tpLead:"Enable only what you want to use. You can turn it on later, in the installed system.",flatpakTitle:"Enable Flatpak (Flathub)",flatpakDesc:"Flatpak with Flathub and the desktop store, to install Flatpak apps whenever you want. None included.",rThird:"Third-party",
+welcome:"Welcome. Let's install Ibex Linux now.",language:"Installed system language",searchLang:"Search language",
+changeKbd:"Change the system keyboard layout",thisMachine:"This machine",model:"Model",cpu:"Processor",ram:"Memory",disk:"Disk",video:"Graphics",firmware:"Firmware",network:"Network",
+timezone:"Installed system time zone",changeNet:"Change network",netModal:"Wi-Fi networks",netHint:"The installation downloads the system from the internet, so a connection is required.",netGate:"Connect to a network to continue — without a connection you cannot proceed.",netOff:"Not connected",connectNet:"Connect",connected:"Connected",connecting:"Connecting…",signal:"signal",netOn:"Connected (Wi-Fi)",deTitle:"Which desktop do you want to use?",kdeDesc:"Complete and familiar, with the Discover store for Flatpak apps.",gnomeDesc:"Simple and direct, with the Software store for Flatpak apps.",
+defaultTag:"Default",userTitle:"Your account",userName:"User name",password:"Password",passHint:"At least 4 characters. This is the password to log in and administer the system.",passBad:"The password needs at least 4 characters.",
+hostname:"Computer name",nixTitle:"Enable Nix",nixDesc:"Installs only the Nix infrastructure, so you can install Nix packages whenever you want. No application comes with it — you choose. Downloads about 600 MiB more during installation and can be enabled later.",
+dest:"Destination",changeDest:"Change destination",howInstall:"How would you like to install?",
+erase:"Use the whole disk",eraseDesc:"Erases the selected disk.",
+alongside:"Install alongside the current system",alongsideDesc:"Keeps the existing system and uses the disk's free space.",
+manual:"Manual partitioning",manualDesc:"You define partitions, mount points and sizes in the storage editor.",
+editorLink:"If none of the options above apply, use the storage editor to create custom partitioning before continuing.",
+fsTitle:"Root filesystem",fsDefault:"Default",
+ext4Desc:"The most tested and compatible. The only one that can be shrunk later.",ext4Rule:"Swap file and hibernation: yes.",
+xfsDesc:"Fast with large files. Cannot be shrunk later.",xfsRule:"Swap file: yes. Hibernation via file: no.",
+btrfsDesc:"Modern, with data integrity. In this installation, without configured snapshots.",btrfsRule:"Swap file: no. Use a swap partition.",
+f2fsDesc:"Made for SSD and flash memory. Avoid on mechanical hard disks.",f2fsRule:"Swap file: no. Use a swap partition.",
+swapTitle:"Swap memory",swapAuto:"Automatic, based on the machine's memory",swapPart:"Dedicated swap partition (hibernates on any filesystem)",
+luksTitle:"Disk encryption",luksDesc:"Protects the root with a password (LUKS2). Hibernation is off while encryption is active.",
+luksShort:"Protect your data using disk encryption. Applies only to new partitions.",luksCheck:"Encrypt my data",luksPass:"Encryption password",luksPassHint:"Asked at every boot, before the login screen. Without it, the data cannot be recovered.",
+layoutTitle:"How the disk will look",layoutNow:"Today",layoutAfter:"After",freeSpace:"free",
+reviewTitle:"Check before installing",rEnv:"Desktop",rUser:"User",rLang:"Language and keyboard",rNet:"Network",rDisk:"Disk",rMethod:"Storage",rFs:"Filesystem",rSwap:"Swap",rLuks:"Encryption",rNix:"Nix",rDownload:"Estimated download",
+on:"Enabled",off:"Disabled",yes:"Yes",no:"No",
+allReady:"Everything is set.",pendingPass:"1 problem to fix: the user password still needs to be set.",goFix:"Fix it",
+apply:"Apply and install",confirmTitle:"Erase the disk and install?",confirmBody:"All partitions on the selected disk will be removed, including other operating systems, and the data on them will be lost. Back up anything important first: once you confirm, this cannot be undone.",cancel:"Cancel",eraseInstall:"Erase and install",
+installing:"Installing Ibex Linux…",installWait:"Do not turn off the computer. The system is being downloaded and installed now.",
+stepDownload:"Downloading the system",stepBase:"Installing the base system",stepDesktop:"Installing the desktop",stepFlatpak:"Preparing Flatpak and the store",stepNix:"Installing the Nix infrastructure",stepBoot:"Configuring boot",stepVerify:"Verifying the installation",
+doneTitle:"Installation complete",doneBody:"Remove the USB drive and restart the computer. At first login, a small window confirms everything is ready — and the installation summary lives in /var/log/ibex/, readable with ibex-logs.",
+restart:"Restart now",powerMenu:"Power",reboot:"Restart the computer",rebootTitle:"Restart the computer?",rebootBody:"Restarting now cancels the installation in progress. Nothing you set up here will be applied.",shutdown:"Shut down the computer",shutdownTitle:"Shut down the computer?",shutdownBody:"Shutting down now cancels the installation in progress. Nothing you set up here will be applied.",
+kbdModal:"Installed system keyboard",kbdModalInst:"Installer keyboard",searchKbd:"Search layout",suggested:"Suggested keyboards",selectedTop:"Selected (top = current)",save:"Save",
+destModal:"Choose the destination disk",destHint:"Only internal disks are shown. The installation USB drive is never erased.",
+editorWarnTitle:"Storage editor",editorWarnBody:"The storage editor lets you resize, delete and create partitions. It should be used as an advanced utility and is not intended for a typical installation.",
+editorWarnBold:"All changes made in the storage editor take effect immediately.",openEditor:"Storage editor",
+edBand:"Changes here apply right away and can't be undone.",storage:"Storage",
+colId:"ID",colType:"Type",colPlace:"Location",colSize:"Size",unformatted:"Unformatted data",local:"Internal",
+req:"Requirements",reqBody:"Ibex Linux requires at least 12 GB of disk space.",reqBody2:"You can free up space here and let the installer do the rest, or create partitions manually.",
+reqParts:"Partitions (advanced)",reqPartsBody:"If you are configuring partitions, the following is required:",recommended:"Recommended partitions:",
+returnInstall:"Return to installation",hardDisk:"Hard disk drive",capacity:"Capacity",deviceFile:"Device file",
+createTable:"Create partition table",formatPart:"Format…",initDisk:"Initializing disk",partitioning:"Partitioning",
+gptOpt:"Compatible with modern systems and hard disks > 2 TB (GPT)",mbrOpt:"Compatible with all systems and devices (MBR)",noneOpt:"No partitioning",
+overwrite:"Overwrite",overwriteZeros:"Overwrite existing data with zeros (slower)",initialize:"Initialize",
+formatTitle:"Format",name:"Name",mount:"Mount point",type:"Type",encryption:"Encryption",noEncryption:"No encryption",formatBtn:"Format",
+menuLocal:"Local storage",menuAddDisk:"Add another disk…",menuRefresh:"Refresh disk list",
+methodEraseShort:"Use the whole disk",methodAlongShort:"Alongside current system",methodManualShort:"Manual",
+swapAutoShort:"Automatic (file)",swapPartShort:"Dedicated partition",gb:"GB",gibDownload:"GiB",close:"Close",scrollMore:"Scroll to see more",scrollNetworks:"Scroll to see more networks",attention:"Attention",previewNote:"Preview: nothing has been written yet. The disk only changes after you confirm the plan in \u201cApply and install\u201d.",planTitle:"Plan that will be applied",confirmAlongTitle:"Install alongside and start?",confirmAlongBody:"The current system will be kept and the free space will be used to create the Ibex Linux partitions. Back up anything important first: once you confirm, the disk will be changed and this cannot be undone.",confirmManualTitle:"Apply the manual partitioning?",confirmManualBody:"The partitions defined in the editor will be created, formatted or removed according to the plan below. Back up anything important first: once you confirm, the disk will be changed and this cannot be undone.",hibTitle:"Hibernation",hibYes:"Allow hibernation",hibYesDesc:"Saves the session to disk so you can resume where you left off.",hibNo:"No hibernation",hibNoDesc:"Suspend stays available; the session is not saved to disk.",techDetails:"Technical details",hibTech:"The installer automatically chooses between a swap file (ext4) and a dedicated swap partition (other filesystems). With LUKS encryption active, hibernation stays off.",rHib:"Hibernation",nixUnavailable:"Unavailable on this media",nixUnavailableDesc:"Nix is not available on this installation media, so it will not be installed now. This does not affect the rest of the installation.",nixNotInstalled:"Nix will not be installed from this media",inProgress:"in progress",failTitle:"The installation did not finish",failBefore:"Nothing was written to the disk. You can go back, adjust your choices and try again.",failAfter:"The disk may have been changed and may not start as before. Do not erase anything on your own: try installing again or restore from your backup.",failRetry:"Try again",failReview:"Back to review",simLabel:"Prototype simulation",simFailBefore:"Simulate failure before writing",simFailAfter:"Simulate failure after writing",failStage:"Step where it stopped",colPartition:"Partition",colUse:"Use",colFs:"Filesystem",colMount:"Mount point",colState:"State",slideMore:"Slide to see more",useEsp:"Boot (ESP)",useRoot:"System",useSwap:"Swap memory",useFree:"Free space",stateExisting:"Existing",espBtn:"What is the ESP?",espTitle:"Boot partition (ESP)",espShort:"It is the small FAT32 partition the UEFI firmware uses to start the system. It has to exist; without it, the computer cannot find Ibex Linux to boot.",espWhy:"Learn why",espWhyBody:"UEFI firmware only reads FAT32 at that stage, before any system loads. When installing alongside another system, the existing ESP is reused without formatting, so the other system keeps booting. When using the whole disk, a new ESP is created."
+},
+es:{
+installerLang:"Instalador:",keyboard:"Teclado del sistema instalado",back:"Atrás",next:"Siguiente",
+titleKde:"Instalación de Ibex Linux",titleGnome:"Instalación de Ibex Linux",theme:"Tema claro/oscuro",
+s1:"Bienvenida",s2:"Idioma y región",s3:"Escritorio",s4:"Tu cuenta",s5:"Terceros",s6:"Almacenamiento",s7:"Revisar",
+bootLang:"Idioma del instalador",bootKbd:"Teclado del instalador",a11y:"Accesibilidad",a11yLarge:"Texto grande",a11yLargeDesc:"Agranda el texto de la interfaz, al instante.",a11yContrast:"Contraste alto",a11yContrastDesc:"Refuerza textos, bordes y botones, al instante.",a11yScale:"Tamaño de la interfaz",a11yScaleDesc:"Amplía toda la interfaz, al instante.",localeTitle:"Idioma y región del sistema",accountTitle:"Tu cuenta",tpTitle:"Paquetes de terceros",tpLead:"Activa solo lo que quieras usar. Puedes activarlo después, en el sistema instalado.",flatpakTitle:"Activar Flatpak (Flathub)",flatpakDesc:"Flatpak con Flathub y la tienda del entorno, para instalar aplicaciones Flatpak cuando quieras. Ninguna incluida.",rThird:"Terceros",
+welcome:"Bienvenido. Vamos a instalar Ibex Linux ahora.",language:"Idioma del sistema instalado",searchLang:"Buscar idioma",
+changeKbd:"Cambiar la distribución del teclado del sistema",thisMachine:"Esta máquina",model:"Modelo",cpu:"Procesador",ram:"Memoria",disk:"Disco",video:"Vídeo",firmware:"Firmware",network:"Red",
+timezone:"Zona horaria del sistema instalado",changeNet:"Cambiar red",netModal:"Redes Wi-Fi",netHint:"La instalación descarga el sistema de internet, así que se necesita una conexión.",netGate:"Conéctate a una red para continuar: sin conexión no puedes avanzar.",netOff:"Sin conexión",connectNet:"Conectar",connected:"Conectado",connecting:"Conectando…",signal:"señal",netOn:"Conectado (Wi-Fi)",deTitle:"¿Qué entorno quieres usar?",kdeDesc:"Completo y familiar, con la tienda Discover para aplicaciones Flatpak.",gnomeDesc:"Simple y directo, con la tienda Software para aplicaciones Flatpak.",
+defaultTag:"Predeterminado",userTitle:"Tu cuenta",userName:"Nombre de usuario",password:"Contraseña",passHint:"Al menos 4 caracteres. Es la contraseña para entrar y administrar el sistema.",passBad:"La contraseña necesita al menos 4 caracteres.",
+hostname:"Nombre del equipo",nixTitle:"Activar Nix",nixDesc:"Instala solo la infraestructura de Nix, para que instales paquetes Nix cuando quieras. Ninguna aplicación viene incluida: tú eliges. Descarga unos 600 MiB más durante la instalación y puede activarse después.",
+dest:"Destino",changeDest:"Cambiar destino",howInstall:"¿Cómo te gustaría instalar?",
+erase:"Usar todo el disco",eraseDesc:"Borra el disco seleccionado.",
+alongside:"Instalar junto al sistema actual",alongsideDesc:"Mantiene el sistema existente y usa el espacio libre del disco.",
+manual:"Particionado manual",manualDesc:"Defines particiones, puntos de montaje y tamaños en el editor de almacenamiento.",
+editorLink:"Si ninguna de las opciones anteriores es aplicable, usa el editor de almacenamiento para crear un particionado personalizado antes de continuar.",
+fsTitle:"Sistema de archivos de la raíz",fsDefault:"Predeterminado",
+ext4Desc:"El más probado y compatible. El único que puede reducirse después.",ext4Rule:"Swap en archivo e hibernación: sí.",
+xfsDesc:"Rápido con archivos grandes. No puede reducirse después.",xfsRule:"Swap en archivo: sí. Hibernación por archivo: no.",
+btrfsDesc:"Moderno, con integridad de datos. En esta instalación, sin instantáneas configuradas.",btrfsRule:"Swap en archivo: no. Usa una partición swap.",
+f2fsDesc:"Hecho para SSD y memoria flash. Evítalo en discos mecánicos.",f2fsRule:"Swap en archivo: no. Usa una partición swap.",
+swapTitle:"Memoria swap",swapAuto:"Automática, según la memoria de la máquina",swapPart:"Partición swap dedicada (hiberna en cualquier sistema de archivos)",
+luksTitle:"Cifrado del disco",luksDesc:"Protege la raíz con contraseña (LUKS2). La hibernación se desactiva con el cifrado activo.",
+luksShort:"Protege tus datos usando cifrado de disco. Se aplica solo a particiones nuevas.",luksCheck:"Cifrar mis datos",luksPass:"Contraseña de cifrado",luksPassHint:"Se pide en cada arranque, antes de la pantalla de inicio de sesión. Sin ella, los datos no se pueden recuperar.",
+layoutTitle:"Cómo quedará el disco",layoutNow:"Hoy",layoutAfter:"Después",freeSpace:"libre",
+reviewTitle:"Revisa antes de instalar",rEnv:"Entorno",rUser:"Usuario",rLang:"Idioma y teclado",rNet:"Red",rDisk:"Disco",rMethod:"Almacenamiento",rFs:"Sistema de archivos",rSwap:"Swap",rLuks:"Cifrado",rNix:"Nix",rDownload:"Descarga estimada",
+on:"Activado",off:"Desactivado",yes:"Sí",no:"No",
+allReady:"Todo configurado.",pendingPass:"1 problema por corregir: falta definir la contraseña del usuario.",goFix:"Corregir",
+apply:"Aplicar e instalar",confirmTitle:"¿Borrar el disco e instalar?",confirmBody:"Todas las particiones del disco seleccionado se eliminarán, incluidos otros sistemas operativos, y los datos se perderán. Haz una copia de lo importante antes: una vez que confirmes, esta acción no se puede deshacer.",cancel:"Cancelar",eraseInstall:"Borrar e instalar",
+installing:"Instalando Ibex Linux…",installWait:"No apagues el equipo. El sistema se está descargando e instalando ahora.",
+stepDownload:"Descargando el sistema",stepBase:"Instalando el sistema base",stepDesktop:"Instalando el entorno",stepFlatpak:"Preparando Flatpak y la tienda",stepNix:"Instalando la infraestructura de Nix",stepBoot:"Configurando el arranque",stepVerify:"Verificando la instalación",
+doneTitle:"Instalación completada",doneBody:"Retira la memoria USB y reinicia el equipo. En el primer inicio de sesión, una ventanita confirma que todo está listo, y el resumen de la instalación queda en /var/log/ibex/, consultable con ibex-logs.",
+restart:"Reiniciar ahora",powerMenu:"Energía",reboot:"Reiniciar el equipo",rebootTitle:"¿Reiniciar el equipo?",rebootBody:"Reiniciar ahora cancela la instalación en curso. Nada de lo que configuraste aquí se aplicará.",shutdown:"Apagar el equipo",shutdownTitle:"¿Apagar el equipo?",shutdownBody:"Apagar ahora cancela la instalación en curso. Nada de lo que configuraste aquí se aplicará.",
+kbdModal:"Teclado del sistema instalado",kbdModalInst:"Teclado del instalador",searchKbd:"Buscar distribución",suggested:"Teclados sugeridos",selectedTop:"Seleccionado (arriba = actual)",save:"Guardar",
+destModal:"Elegir el disco de destino",destHint:"Solo se muestran discos internos. La memoria USB de instalación nunca se borra.",
+editorWarnTitle:"Editor de almacenamiento",editorWarnBody:"El editor de almacenamiento permite redimensionar, eliminar y crear particiones. Debe usarse como una utilidad avanzada y no está pensado para una instalación típica.",
+editorWarnBold:"Todos los cambios hechos en el editor de almacenamiento tendrán efectos inmediatos.",openEditor:"Editor de almacenamiento",
+edBand:"Los cambios aquí se aplican al instante y no se pueden deshacer.",storage:"Almacenamiento",
+colId:"ID",colType:"Tipo",colPlace:"Ubicación",colSize:"Tamaño",unformatted:"Datos sin formato",local:"Interno",
+req:"Requisitos",reqBody:"Ibex Linux requiere al menos 12 GB de espacio en disco.",reqBody2:"Puedes liberar espacio aquí y dejar que el instalador haga el resto, o crear las particiones manualmente.",
+reqParts:"Particiones (avanzado)",reqPartsBody:"Si estás configurando particiones, se requiere lo siguiente:",recommended:"Particiones recomendadas:",
+returnInstall:"Volver a la instalación",hardDisk:"Unidad de disco duro",capacity:"Capacidad",deviceFile:"Archivo del dispositivo",
+createTable:"Crear tabla de particiones",formatPart:"Formatear…",initDisk:"Inicializando disco",partitioning:"Particionado",
+gptOpt:"Compatible con sistemas modernos y discos duros > 2 TB (GPT)",mbrOpt:"Compatible con todos los sistemas y dispositivos (MBR)",noneOpt:"Sin particionado",
+overwrite:"Sobrescribir",overwriteZeros:"Sobrescribir los datos existentes con ceros (más lento)",initialize:"Inicializar",
+formatTitle:"Formatear",name:"Nombre",mount:"Punto de montaje",type:"Tipo",encryption:"Cifrado",noEncryption:"Sin cifrado",formatBtn:"Formatear",
+menuLocal:"Almacenamiento local",menuAddDisk:"Añadir otro disco…",menuRefresh:"Actualizar la lista de discos",
+methodEraseShort:"Usar todo el disco",methodAlongShort:"Junto al sistema actual",methodManualShort:"Manual",
+swapAutoShort:"Automática (archivo)",swapPartShort:"Partición dedicada",gb:"GB",gibDownload:"GiB",close:"Cerrar",scrollMore:"Desplázate para ver más",scrollNetworks:"Desplázate para ver más redes",attention:"Atención",previewNote:"Vista previa: aún no se ha escrito nada. El disco solo cambia después de que confirmes el plan en \u00abAplicar e instalar\u00bb.",planTitle:"Plan que se aplicará",confirmAlongTitle:"¿Instalar junto al sistema actual y empezar?",confirmAlongBody:"El sistema actual se mantendrá y el espacio libre se usará para crear las particiones de Ibex Linux. Haz una copia de lo importante antes: una vez que confirmes, el disco cambiará y la acción no se podrá deshacer.",confirmManualTitle:"¿Aplicar el particionado manual?",confirmManualBody:"Las particiones definidas en el editor se crearán, formatearán o eliminarán según el plan siguiente. Haz una copia de lo importante antes: una vez que confirmes, el disco cambiará y la acción no se podrá deshacer.",hibTitle:"Hibernación",hibYes:"Permitir hibernación",hibYesDesc:"Guarda la sesión en el disco para continuar donde la dejaste.",hibNo:"Sin hibernación",hibNoDesc:"La suspensión sigue disponible; la sesión no se guarda en el disco.",techDetails:"Detalles técnicos",hibTech:"El instalador elige automáticamente entre archivo swap (ext4) y partición swap dedicada (demás sistemas de archivos). Con el cifrado LUKS activo, la hibernación queda desactivada.",rHib:"Hibernación",nixUnavailable:"No disponible en este medio",nixUnavailableDesc:"Nix no está disponible en este medio de instalación, así que no se instalará ahora. Esto no afecta al resto de la instalación.",nixNotInstalled:"Nix no se instalará desde este medio",inProgress:"en curso",failTitle:"La instalación no terminó",failBefore:"No se escribió nada en el disco. Puedes volver, ajustar tus elecciones e intentarlo de nuevo.",failAfter:"El disco puede haber sido modificado y puede no arrancar como antes. No borres nada por tu cuenta: intenta instalar de nuevo o restaura desde tu copia de seguridad.",failRetry:"Intentar de nuevo",failReview:"Volver a la revisión",simLabel:"Simulación del prototipo",simFailBefore:"Simular fallo antes de escribir",simFailAfter:"Simular fallo después de escribir",failStage:"Paso en el que se detuvo",colPartition:"Partición",colUse:"Uso",colFs:"Sistema de archivos",colMount:"Punto de montaje",colState:"Estado",slideMore:"Desliza para ver más",useEsp:"Arranque (ESP)",useRoot:"Sistema",useSwap:"Memoria swap",useFree:"Espacio libre",stateExisting:"Existente",espBtn:"¿Qué es la ESP?",espTitle:"Partición de arranque (ESP)",espShort:"Es la pequeña partición FAT32 que el firmware UEFI usa para iniciar el sistema. Tiene que existir; sin ella, el equipo no encuentra Ibex Linux para arrancar.",espWhy:"Saber por qué",espWhyBody:"El firmware UEFI solo lee FAT32 en esa etapa, antes de que cargue cualquier sistema. Al instalar junto a otro sistema, la ESP existente se reutiliza sin formatear, para que el otro sistema siga arrancando. Al usar todo el disco, se crea una ESP nueva."
+}
+};
+/*__I18N_END__*/
+const LANGS=[["pt-BR","Português (Brasil)"],["pt-PT","Português (Portugal)"],["en-US","English (United States)"],["en-GB","English (United Kingdom)"],["es-ES","Español (España)"],["es-MX","Español (México)"],["de-DE","Deutsch (Deutschland)"],["fr-FR","Français (France)"],["it-IT","Italiano (Italia)"],["ja-JP","日本語 (日本)"],["ko-KR","한국어 (대한민국)"],["zh-CN","中文 (简体)"],["ru-RU","Русский (Россия)"],["ar-EG","العربية (مصر)"],["hi-IN","हिन्दी (भारत)"],["nl-NL","Nederlands (Nederland)"],["pl-PL","Polski (Polska)"],["tr-TR","Türkçe (Türkiye)"]];
+const KBDS=[["br","Português (Brasil) — ABNT2"],["us-intl","Inglês (EUA, internacional)"],["us","Inglês (EUA)"],["es","Espanhol"],["de","Alemão"],["fr","Francês"],["it","Italiano"],["gb","Inglês (Reino Unido)"]];
+const DISKS=[
+ {id:"nvme0n1",model:"Acer NVMe SSD",kind:"NVMe",size:"256 GB",bytes:"256.1 GB, 238 GiB",dev:"/dev/nvme0n1"},
+ {id:"sda",model:"HD externo USB",kind:"HD",size:"500 GB",bytes:"500.1 GB, 466 GiB",dev:"/dev/sda"}
+];
+const S={lang:"pt",sysLang:"pt-BR",kbd:"br",instKbd:"br",step:1,maxStep:1,de:"kde",user:"wilson",pass:"",host:"ibex",nix:false,flatpak:false,largeText:false,contrast:false,scale:1,
+ tz:"America/Sao_Paulo",wifi:"",disk:0,method:"erase",fs:"ext4",swap:"auto",hibernate:true,luks:false,nixAvailable:false,installing:false,done:false,failed:false,failCheckpoint:"before",failStage:""};
+const $=s=>document.querySelector(s);
+const t=k=>(I18N[S.lang]&&I18N[S.lang][k])||I18N.pt[k]||k;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const ICONS={
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
+keyboard:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+monitor:'<rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M9 21h6M12 17v4"/>',
+grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+circle:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/>',
+home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v10h12V10"/>',
+key:'<circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5 20 3M16.5 6.5l3 3M13.5 9.5l2.5 2.5"/>',
+wifi:'<path d="M2.5 9.5a15 15 0 0 1 19 0M5.5 13a10.5 10.5 0 0 1 13 0M8.6 16.4a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.4" r="1" fill="currentColor"/>',
+snow:'<path d="M12 2.5v19M4 6.5l16 11M20 6.5l-16 11M12 2.5 9.5 5M12 2.5 14.5 5M12 21.5 9.5 19M12 21.5l2.5-2.5"/>',
+disk:'<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+layers:'<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
+swap:'<path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5M20 17H7M10.5 13.5 7 17l3.5 3.5"/>',
+lock:'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.7" r="1.2" fill="currentColor"/>',
+check:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="m9 13.5 2.2 2.2L15.5 11"/>',
+cpu:'<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 2.5V7M14 2.5V7M10 17v4.5M14 17v4.5M2.5 10H7M2.5 14H7M17 10h4.5M17 14h4.5"/>',
+ram:'<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v8M11 8v8M15 8v8M6 16v3M12 16v3M18 16v3"/>',
+gpu:'<rect x="2.5" y="7" width="19" height="10" rx="2"/><circle cx="9" cy="12" r="2.8"/><path d="M15.5 10.5h3M15.5 13.5h3"/>',
+download:'<path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 20h15"/>',
+trash:'<path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 14h9l1-14M10 10.5v6M14 10.5v6"/>',
+side:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/>',
+wrench:'<path d="M14.5 6.5a4.5 4.5 0 0 1 5.7-4.3l-3 3 1.3 2.6 3.3-.7a4.5 4.5 0 0 1-5.9 4L7 20a2.1 2.1 0 0 1-3-3l8.9-8.9a4.5 4.5 0 0 1 1.6-1.6z"/>',
+refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5v4h-4"/>',
+plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+format:'<path d="M6 3.5h9L19.5 8v12.5h-13.5z"/><path d="M14.5 3.5V8.5h5M9 14h6M9 17.5h4"/>',
+table:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/>',
+warn:'<path d="M12 4 21.5 20h-19L12 4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".9" fill="currentColor"/>',
+list:'<path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
+store:'<path d="M4.5 10.5 6 4h12l1.5 6.5a3.2 3.2 0 0 1-6.4.8 3.2 3.2 0 0 1-6.3-.8z"/><path d="M6 13.5V20h12v-6.5M9.5 20v-4.5h5V20"/>',
+mountain:'<path d="m3 19 6.5-11 4 6 2.5-3.5L21 19z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/>',
+moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+power:'<path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/>'
+};
+const ic=(n,cls="")=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
+const sec=(icon,title,style="")=>`<h3 class="sec" ${style?`style="${style}"`:""}>${ic(icon)}${title}</h3>`;
+function langName(){const f=LANGS.find(l=>l[0]===S.sysLang);return f?f[1]:S.sysLang}
+function kbdName(){const f=KBDS.find(k=>k[0]===S.kbd);return f?f[1]:S.kbd}
+function downloadGiB(){return (S.de==="kde"?2.4:2.1)+((S.nix&&S.nixAvailable)?0.6:0)}
+function syncSwap(){S.swap=(S.hibernate&&S.fs!=="ext4")||(!S.hibernate&&(S.fs==="btrfs"||S.fs==="f2fs"))?"part":"auto"}
+S.luksPass="";
+const STEPS=["s1","s2","s3","s4","s5","s6","s7"];
+// Sem passo solto de armazenamento: filesystem é escolha do editor
+// manual; automático/ao lado usam ext4. Swap/criptografia no método.
+const visibleSteps=()=>[1,2,3,4,5,6,7];
+function renderSteps(){
+  $("#stepsNav").innerHTML=visibleSteps().map((n,i)=>{
+    const k=STEPS[n-1],cls=(S.installing||S.failed||S.done)?"done":n===S.step?"active":(n<S.step?"done":"");
+    const mark=(n<S.step||S.done||S.installing||S.failed)?"✓":i+1;
+    return `<button type="button" class="step ${cls}" data-step="${n}" ${n>S.maxStep||S.installing?"disabled":""}><span class="n">${mark}</span><span>${t(k)}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".step").forEach(b=>b.onclick=()=>{goStep(+b.dataset.step)});
+}
+function machineCard(){
+  const rows=[[t("model"),"Acer Aspire 5"],[t("cpu"),"AMD Ryzen 5"],[t("ram"),"4 GB"],[t("disk"),"NVMe 256 GB"],[t("video"),"AMD Radeon"],[t("firmware"),"UEFI"],[t("network"),S.wifi?`<span class="net-ok">${t("netOn")}</span>`:t("netOff")]];
+  return `<aside class="machine-card"><h3>${t("thisMachine")}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl></aside>`;
+}
+function switchRow(icon,title,desc,id,on){
+  return `<div class="switch-row" style="margin-top:14px"><span class="ric">${ic(icon)}</span><div class="txt"><b>${title}</b><p>${desc}</p></div>
+  <button type="button" class="switch" id="${id}" role="switch" aria-checked="${on}" aria-label="${title}"></button></div>`;
+}
+function scrWelcome(){
+  const langs=[["pt","Português"],["en","English"],["es","Español"]];
+  const scales=[1,1.15,1.3];
+  return `<section class="screen on"><h2 class="title">${t("welcome")}</h2>
+  <div class="welcome-row"><div class="field-label">${ic("wifi")}${t("network")}</div>
+    <div><div style="display:flex;gap:14px;align-items:center">${S.wifi?`<span class="net-ok">● ${esc(S.wifi)} · ${t("connected")}</span>`:`<span class="hint bad">${t("netGate")}</span>`}<button type="button" class="link" id="changeNet">${S.wifi?t("changeNet"):t("connectNet")}</button></div>
+    <div class="hint">${t("netHint")}</div></div></div>
+  <div class="welcome-grid"><div>
+    <div class="welcome-row"><div class="field-label">${ic("globe")}${t("bootLang")}</div>
+      <div class="chiprow">${langs.map(l=>`<button type="button" class="chipbtn ${S.lang===l[0]?"on":""}" data-boot-lang="${l[0]}" aria-pressed="${S.lang===l[0]}">${l[1]}</button>`).join("")}</div></div>
+    <div class="welcome-row"><div class="field-label">${ic("keyboard")}${t("bootKbd")}</div>
+      <div class="kbd-line"><span class="kbd-code">${esc(S.instKbd)}</span><button type="button" class="link" id="openInstKbd">${t("changeKbd")}</button></div></div>
+  </div><details class="collapse"><summary>${ic("cpu")}${t("thisMachine")} · Acer Aspire 5 · 4 GB · NVMe 256 GB</summary><div class="collapse-body">${machineCard()}</div></details></div>
+  <details class="collapse"><summary>${ic("sun")}${t("a11y")}</summary><div class="collapse-body">
+  ${switchRow("list",t("a11yLarge"),t("a11yLargeDesc"),"largeSwitch",S.largeText)}
+  ${switchRow("sun",t("a11yContrast"),t("a11yContrastDesc"),"contrastSwitch",S.contrast)}
+  <div class="switch-row" style="margin-top:14px"><span class="ric">${ic("monitor")}</span><div class="txt"><b>${t("a11yScale")}</b><p>${t("a11yScaleDesc")}</p></div>
+  <div class="chiprow">${scales.map(v=>`<button type="button" class="chipbtn ${S.scale===v?"on":""}" data-scale="${v}" aria-pressed="${S.scale===v}">${Math.round(v*100)}%</button>`).join("")}</div></div>
+  </div></details>
+  </section>`;
+}
+function scrLocale(){
+  return `<section class="screen on"><h2 class="title">${t("localeTitle")}</h2>
+  <div class="welcome-grid"><div>
+    <div class="welcome-row"><div class="field-label">${ic("globe")}${t("language")}</div><div>
+      <div class="search"><input id="langSearch" type="text" role="combobox" aria-expanded="true"
+        aria-controls="langList" aria-activedescendant="" aria-autocomplete="list"
+        placeholder="${t("searchLang")}" autocomplete="off"></div>
+      <div class="listbox" id="langList" role="listbox" aria-label="${t("language")}" style="height:196px"></div></div></div>
+    <div class="welcome-row"><div class="field-label">${ic("keyboard")}${t("keyboard")}</div>
+      <div class="kbd-line"><span class="kbd-code">${esc(S.kbd)}</span><button type="button" class="link" id="openKbd">${t("changeKbd")}</button></div></div>
+  <div class="welcome-row" style="margin-bottom:0"><div class="field-label">${ic("clock")}${t("timezone")}</div>
+      <div class="kbd-line"><span class="kbd-code" id="tzVal">${esc(S.tz)}</span></div></div>
+  </div>${machineCard()}</div></section>`;
+}
+function scrDesktop(){
+  const de=(id,name,desc)=>`<button type="button" class="de-card ${S.de===id?"sel":""}" data-de="${id}"><div class="de-shot ${id}"><div class="win"></div></div><div class="de-body">${id==="kde"?`<span class="tag">${t("defaultTag")}</span>`:""}<b>${name}</b><p>${desc}</p></div></button>`;
+  return `<section class="screen on"><h2 class="title">${t("deTitle")}</h2>
+  <div class="de-grid">${de("kde","KDE Plasma",t("kdeDesc"))}${de("gnome","GNOME",t("gnomeDesc"))}</div></section>`;
+}
+function scrAccount(){
+  return `<section class="screen on"><h2 class="title">${t("accountTitle")}</h2>
+  ${sec("user",t("userTitle"))}
+  <div class="sys-grid">
+    <div class="field"><label for="userIn">${t("userName")}</label><input id="userIn" type="text" value="${esc(S.user)}" autocomplete="off"></div>
+    <div class="field"><label for="hostIn">${t("hostname")}</label><input id="hostIn" type="text" value="${esc(S.host)}" autocomplete="off"></div>
+    <div class="field"><label for="passIn">${t("password")}</label><input id="passIn" type="password" value="${esc(S.pass)}" autocomplete="new-password">
+      <div class="hint ${S.pass&&S.pass.length<4?"bad":""}" id="passHint">${S.pass&&S.pass.length<4?t("passBad"):t("passHint")}</div></div>
+  </div></section>`;
+}
+function scrThird(){
+  return `<section class="screen on"><h2 class="title">${t("tpTitle")}</h2>
+  <p class="muted" style="line-height:1.55">${t("tpLead")}</p>
+  ${switchRow("store",t("flatpakTitle"),t("flatpakDesc"),"flatpakSwitch",S.flatpak)}
+  ${S.nixAvailable?switchRow("snow",t("nixTitle"),t("nixDesc"),"nixSwitch",S.nix)
+    :`<div class="switch-row unavailable" style="margin-top:14px"><span class="ric">${ic("snow")}</span><div class="txt"><b>${t("nixTitle")}<span class="neutral-badge">${t("nixUnavailable")}</span></b><p>${t("nixUnavailableDesc")}</p></div>
+  <button type="button" class="switch" id="nixSwitch" role="switch" aria-checked="false" aria-label="${t("nixTitle")}" disabled></button></div>`}
+  </section>`;
+}
+function scrMethod(){
+  const d=DISKS[S.disk];
+  const radio=(id,title,desc,icon)=>`<button type="button" class="radio ${S.method===id?"sel":""}" data-method="${id}"><span class="dot"></span><span class="ric">${ic(icon)}</span><span><b>${title}</b><p>${desc}</p></span></button>`;
+  return `<section class="screen on"><h2 class="title">${t("howInstall")}</h2>
+  <div class="muted small" style="margin-bottom:5px">${t("dest")}</div><div class="dest"><b>${esc(d.model)}</b> &nbsp;${esc(d.dev)} &nbsp; ${esc(d.size)} ${t("disk").toLowerCase()}</div>
+  <button type="button" class="link" id="changeDest">${t("changeDest")}</button>
+  <div style="margin-top:30px"></div>${radio("erase",t("erase"),t("eraseDesc"),"trash")}${radio("alongside",t("alongside"),t("alongsideDesc"),"side")}${radio("manual",t("manual"),t("manualDesc"),"wrench")}
+  <p style="margin-top:18px"><button type="button" class="link" id="openEditor" style="text-align:left;line-height:1.55">${t("editorLink")}</button></p>${storagePanels()}</section>`;
+}
+function storagePanels(){
+  if(S.method==="alongside")return `<p class="preview-note">${t("previewNote")}</p>`;
+  const hibRadio=(val,label,desc)=>`<button type="button" class="radio ${S.hibernate===val?"sel":""}" data-hib="${val}" ${S.luks&&val?"disabled":""} style="max-width:none"><span class="dot"></span><span><b style="font-size:14.5px">${label}</b><p>${desc}</p></span></button>`;
+  return `<div class="two-col" style="margin-top:24px">
+    <div>${sec("swap",t("hibTitle"))}${hibRadio(true,t("hibYes"),t("hibYesDesc"))}${hibRadio(false,t("hibNo"),t("hibNoDesc"))}
+      <details class="tech"><summary>${t("techDetails")}</summary><p>${t("hibTech")} ${t("swapTitle")}: ${S.swap==="part"?t("swapPart"):t("swapAuto")}.</p></details></div>
+    <div>${sec("lock",t("luksTitle"))}
+      <p class="muted small" style="line-height:1.55;margin-bottom:14px">${t("luksShort")}</p>
+      <label class="check"><input type="checkbox" id="luksCheck" ${S.luks?"checked":""}> ${t("luksCheck")}</label>
+      <div id="luksPassWrap" style="display:${S.luks?"block":"none"};margin-top:16px">
+        <div class="field"><label for="luksPassIn">${t("luksPass")}</label>
+        <input id="luksPassIn" type="password" value="${esc(S.luksPass)}" autocomplete="new-password">
+        <div class="hint">${t("luksPassHint")}</div></div>
+      </div>
+    </div>
+  </div>
+  ${sec("table",t("layoutTitle"),"margin-top:20px")}
+  <div class="bar"><div class="efi">EFI</div><div class="root">/ · ${S.fs}${S.luks?" · LUKS2":""}</div>${S.swap==="part"?`<div class="swap">swap</div>`:""}<div class="free">${t("freeSpace")}</div></div>
+  <div class="bar-cap"><span>${DISKS[S.disk].dev} · ${DISKS[S.disk].size}</span><span>${t("layoutAfter")}</span></div>
+  <p class="preview-note">${t("previewNote")}</p>`;
+}
+function reviewRows(){
+  const d=DISKS[S.disk];
+  const method={erase:t("methodEraseShort"),alongside:t("methodAlongShort"),manual:t("methodManualShort")}[S.method];
+  return [[t("rEnv"),S.de==="kde"?"KDE Plasma":"GNOME"],
+  [t("rThird"),"Flatpak "+(S.flatpak?t("on").toLowerCase():t("off").toLowerCase())+" · "+(S.nixAvailable?("Nix/nixpkgs "+(S.nix?t("on").toLowerCase():t("off").toLowerCase())):t("nixNotInstalled"))],
+  [t("rUser"),(S.user||"—")+" · "+S.host,S.pass.length<4],
+  [t("rLang"),langName()+" · "+(KBDS.find(k=>k[0]===S.kbd)?.[1]||S.kbd)+" · "+S.tz],
+  [t("rNet"),S.wifi?S.wifi+" ("+t("connected")+")":t("netOff"),!S.wifi],
+  [t("rDisk"),d.model+" ("+d.size+") · "+method],
+  [t("rFs"),S.fs+" · swap "+(S.swap==="auto"?t("swapAutoShort").toLowerCase():t("swapPartShort").toLowerCase())+(S.luks?" · LUKS2":"")+" · "+t("rHib").toLowerCase()+" "+((S.hibernate&&!S.luks)?t("yes").toLowerCase():t("no").toLowerCase())],
+  [t("rDownload"),"≈ "+downloadGiB().toFixed(1).replace(".",S.lang==="en"?".":",")+" "+t("gibDownload")]];
+}
+function scrReview(){
+  if(S.done)return `<section class="screen on"><div class="done-hero"><div class="ring"><svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M24 3 31 15 39 31H9L16 17z" fill="#dff3ff"/><path d="M16 17 21 12l5 10-8 9H9z" fill="#0f7b6c"/><path d="M26 22l5-7 8 16H27z" fill="#064e43"/><path d="M31 20l4 4-3 7-5-9z" fill="#a8d93a"/><path d="M9 31h30l-6 10H16z" fill="#26313a"/></svg></div><h2>${t("doneTitle")}</h2><p>${t("doneBody")}</p>
+    <button type="button" class="btn btn-primary" id="restartBtn">${t("restart")}</button></div></section>`;
+  if(S.failed)return `<section class="screen on"><div class="install-wrap"><h2 class="title" style="margin-bottom:8px">${t("failTitle")}</h2>
+    <div class="fail-card" role="alert"><p class="stage">${t("failStage")}: ${esc(S.failStage)}</p>
+    <p><b>${S.failCheckpoint==="after"?t("failAfter"):t("failBefore")}</b></p></div>
+    <div style="display:flex;gap:14px;margin-top:24px;flex-wrap:wrap"><button type="button" class="btn btn-primary" id="failRetry">${t("failRetry")}</button>
+    <button type="button" class="btn btn-outline" id="failReview">${t("failReview")}</button></div></div></section>`;
+  if(S.installing)return `<section class="screen on"><div class="install-wrap"><h2 class="title" style="margin-bottom:8px">${t("installing")}</h2>
+    <p class="muted">${t("installWait")}</p><div class="progress"><div id="progBar"></div></div>
+    <div class="small muted" id="progLabel"></div><ol class="inst-steps" id="instSteps"></ol><div class="term" id="term"></div>
+    <div class="sim-controls"><span>${t("simLabel")}</span>
+    <button type="button" class="btn btn-outline" data-sim-fail="before">${t("simFailBefore")}</button>
+    <button type="button" class="btn btn-outline" data-sim-fail="after">${t("simFailAfter")}</button></div></div></section>`;
+  const pending=S.pass.length<4;
+  return `<section class="screen on"><h2 class="title">${t("reviewTitle")}</h2>
+  <div class="review-grid">${reviewRows().map(r=>`<div class="review-item ${r[2]?"attention":""}"><span>${r[0]}${r[2]?`<span class="attn">${t("attention")}</span>`:""}</span><b>${esc(r[1])}</b></div>`).join("")}</div>
+  ${pending?`<div class="pending"><span class="ic">!</span><span>${t("pendingPass")}</span>
+  <button type="button" class="link" id="fixPass">${t("goFix")}</button></div>`
+  :`<p class="muted small" style="margin-top:18px">${t("allReady")}</p>`}
+  <p class="preview-note">${t("previewNote")}</p>
+  <div style="margin-top:26px"><button type="button" class="btn btn-primary" id="applyBtn" ${pending?"disabled":""} style="padding:13px 34px;font-size:15.5px">${t("apply")}</button></div></section>`;
+}
+const SCREENS=[scrWelcome,scrLocale,scrDesktop,scrAccount,scrThird,scrMethod,scrReview];
+function render(){
+  document.documentElement.lang={pt:"pt-BR",en:"en",es:"es"}[S.lang];
+  $("#topTitle").textContent=S.de==="kde"?t("titleKde"):t("titleGnome");
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  drawFooter();
+  $("#backBtn").textContent=t("back");$("#nextBtn").textContent=t("next");
+  $("#backBtn").disabled=S.step===1||S.installing||S.done||S.failed;
+  $("#backBtn").style.display=S.step===1?"none":"";
+  $("#nextBtn").style.visibility=(S.step===7)?"hidden":"visible";
+  $("#nextBtn").disabled=(S.step===1&&!S.wifi)||(S.step===4&&S.pass.length<4)||S.installing;
+  document.body.classList.toggle("large-text",S.largeText);
+  document.body.classList.toggle("high-contrast",S.contrast);
+  $("#main").style.zoom=S.scale!==1?String(S.scale):"";
+  renderSteps();
+  const keepScroll=(render._step===S.step)?$("#main").scrollTop:0;
+  const sameStep=render._step===S.step;
+  render._step=S.step;
+  const ae=document.activeElement;
+  const focusKey=sameStep&&ae&&ae!==document.body
+    ?(ae.id?("#"+CSS.escape(ae.id))
+      :ae.dataset&&Object.keys(ae.dataset).length
+        ?`[data-${Object.keys(ae.dataset)[0].replace(/[A-Z]/g,m=>"-"+m.toLowerCase())}="${CSS.escape(Object.values(ae.dataset)[0])}"]`
+        :null):null;
+  const focusValue=ae&&"value" in ae?ae.value:null;
+  $("#main").innerHTML=SCREENS[S.step-1]();
+  $("#main").scrollTop=keepScroll;
+  bindScreen();
+  if(focusKey&&document.activeElement===document.body){
+    const el=document.querySelector(focusKey);
+    if(el&&!el.disabled){if(focusValue!==null&&"value" in el)el.value=focusValue;
+      el.focus({preventScroll:true});}}
+  document.querySelectorAll("details.collapse,details.tech").forEach(d=>d.addEventListener("toggle",updateScrollHint));
+  requestAnimationFrame(updateScrollHint);
+}
+function updateScrollHint(){
+  const m=$("#main"),h=$("#scrollHint");if(!m||!h)return;
+  const scrollable=m.scrollHeight>m.clientHeight+4;
+  const nearEnd=m.scrollTop+m.clientHeight>=m.scrollHeight-8;
+  h.textContent=t("scrollMore")+" ↓";
+  h.classList.toggle("on",scrollable&&!nearEnd);
+}
+function goStep(n){if(S.installing||S.failed)return;if(!S.wifi&&n>1)n=1;n=Math.min(7,Math.max(1,n));
+  S.step=n;S.maxStep=Math.max(S.maxStep,S.step);render()}
+function bindScreen(){
+  const q=s=>document.querySelector(s),qa=s=>document.querySelectorAll(s);
+  if(S.step===1){
+    qa("[data-boot-lang]").forEach(b=>b.onclick=()=>{S.lang=b.dataset.bootLang;render()});
+    q("#openInstKbd").onclick=()=>openKbdModal("installer");
+    q("#changeNet").onclick=openNetModal;
+    q("#largeSwitch").onclick=e=>{S.largeText=!S.largeText;e.currentTarget.setAttribute("aria-checked",S.largeText);render()};
+    q("#contrastSwitch").onclick=e=>{S.contrast=!S.contrast;e.currentTarget.setAttribute("aria-checked",S.contrast);render()};
+    qa("[data-scale]").forEach(b=>b.onclick=()=>{S.scale=Number(b.dataset.scale)||1;render()});
+  }
+  if(S.step===2){
+    const list=q("#langList"),search=q("#langSearch");
+    let active=-1;
+    const opts=()=>[...list.querySelectorAll("button[role='option']")];
+    const setActive=i=>{const b=opts();active=b.length?Math.max(0,Math.min(i,b.length-1)):-1;
+      b.forEach((el,j)=>el.classList.toggle("active",j===active));
+      search.setAttribute("aria-activedescendant",b[active]?b[active].id:"");
+      if(b[active])b[active].scrollIntoView({block:"nearest"});};
+    const choose=b=>{if(!b)return;S.sysLang=b.dataset.lang;render();
+      const s2=q("#langSearch");if(s2)s2.focus({preventScroll:true});
+      const sel=q("#langList .sel");if(sel)sel.scrollIntoView({block:"center"});};
+    const draw=()=>{const f=search.value.toLowerCase();
+      list.innerHTML=LANGS.filter(l=>l[1].toLowerCase().includes(f)).map((l,i)=>
+      `<button type="button" role="option" tabindex="-1" id="lang-opt-${i}"
+        aria-selected="${l[0]===S.sysLang}" data-lang="${l[0]}"
+        class="${l[0]===S.sysLang?"sel":""}">${l[1]}${l[0]===S.sysLang?'<span class="check">✓</span>':""}</button>`).join("");
+      opts().forEach((b,i)=>{b.onclick=()=>choose(b);
+        b.onmousemove=()=>setActive(i);});
+      const cur=opts().findIndex(b=>b.dataset.lang===S.sysLang);
+      setActive(cur>=0?cur:0);};
+    search.oninput=draw;draw();
+    search.onkeydown=e=>{
+      if(e.key==="ArrowDown"){e.preventDefault();setActive(active+1);}
+      else if(e.key==="ArrowUp"){e.preventDefault();setActive(active-1);}
+      else if(e.key==="Home"){e.preventDefault();setActive(0);}
+      else if(e.key==="End"){e.preventDefault();setActive(opts().length-1);}
+      else if(e.key==="Enter"){e.preventDefault();choose(opts()[active]||opts()[0]);}
+      else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();
+        search.value="";draw();search.focus({preventScroll:true});}};
+    const sel=q("#langList .sel");if(sel)sel.scrollIntoView({block:"center"});
+    q("#openKbd").onclick=()=>openKbdModal("system");
+  }
+  if(S.step===3){
+    qa("[data-de]").forEach(b=>b.onclick=()=>{S.de=b.dataset.de;render()});
+  }
+  if(S.step===4){
+    q("#userIn").oninput=e=>S.user=e.target.value;
+    q("#hostIn").oninput=e=>S.host=e.target.value;
+    q("#passIn").oninput=e=>{S.pass=e.target.value;
+      const h=q("#passHint");const bad=S.pass&&S.pass.length<4;
+      h.textContent=bad?t("passBad"):t("passHint");h.classList.toggle("bad",!!bad);
+      $("#nextBtn").disabled=S.pass.length<4;};
+  }
+  if(S.step===5){
+    q("#flatpakSwitch").onclick=e=>{S.flatpak=!S.flatpak;e.currentTarget.setAttribute("aria-checked",S.flatpak)};
+    const ns=q("#nixSwitch");if(ns&&S.nixAvailable)ns.onclick=e=>{S.nix=!S.nix;e.currentTarget.setAttribute("aria-checked",S.nix)};
+  }
+  if(S.step===6){
+    qa("[data-method]").forEach(b=>b.onclick=()=>{S.method=b.dataset.method;
+      if(S.method!=="manual")S.fs="ext4";
+      if(S.method==="alongside"){S.luks=false;S.luksPass="";syncSwap()}
+      render()});
+    q("#changeDest").onclick=openDestModal;
+    q("#openEditor").onclick=openEditorWarn;
+    qa("[data-hib]").forEach(b=>b.onclick=()=>{S.hibernate=b.dataset.hib==="true";syncSwap();render()});
+    const lc=q("#luksCheck");if(lc)lc.onchange=e=>{S.luks=e.target.checked;
+      if(S.luks)S.hibernate=false;syncSwap();render();
+      const lp2=q("#luksPassIn");if(S.luks&&lp2)lp2.focus();};
+    const lp=q("#luksPassIn");if(lp)lp.oninput=e=>S.luksPass=e.target.value;
+  }
+  if(S.step===7){
+    const a=q("#applyBtn");if(a)a.onclick=openConfirm;
+    const f=q("#fixPass");if(f)f.onclick=()=>goStep(4);
+    const r=q("#restartBtn");if(r)r.onclick=()=>{S.done=false;S.failed=false;S.step=1;S.maxStep=1;S.pass="";render()};
+    qa("[data-sim-fail]").forEach(b=>b.onclick=()=>failInstall(b.dataset.simFail));
+    const fr=q("#failRetry");if(fr)fr.onclick=()=>{S.failed=false;startInstall()};
+    const fv=q("#failReview");if(fv)fv.onclick=()=>{S.failed=false;render()};
+  }
+}
+/* ---------- modais ---------- */
+let modalReturnFocus=null;
+function modalFocusables(){return [...document.querySelectorAll("#ovl button:not([disabled]),#ovl input:not([disabled]),#ovl select:not([disabled]),#ovl summary,#ovl [href]")].filter(el=>el.offsetParent!==null)}
+function openModal(html){
+  const ae=document.activeElement;
+  modalReturnFocus=ae&&ae!==document.body?{el:ae,id:ae.id||""}:null;
+  $("#modalRoot").innerHTML=`<div class="overlay on" id="ovl"><div class="modal" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
+  $("#ovl").addEventListener("mousedown",e=>{if(e.target.id==="ovl")closeModal()});
+  $("#ovl").addEventListener("keydown",e=>{
+    if(e.key==="Escape"){e.preventDefault();closeModal();return}
+    if(e.key!=="Tab")return;
+    const f=modalFocusables();if(!f.length){e.preventDefault();return}
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    else if(!f.includes(document.activeElement)){e.preventDefault();first.focus()}
+  });
+  const f=modalFocusables();
+  (f.find(el=>el.dataset&&el.dataset.autofocus)||f[0]||document.querySelector("#ovl .modal")).focus();
+}
+function closeModal(){
+  if(!$("#ovl"))return;
+  $("#modalRoot").innerHTML="";
+  const r=modalReturnFocus;modalReturnFocus=null;
+  if(!r)return;
+  const target=(r.el&&document.contains(r.el))?r.el:(r.id?document.getElementById(r.id):null);
+  if(target)target.focus();
+}
+function modalHead(title,warn,icon){return `<header>${warn?ic("warn","lg"):icon?ic(icon,"lg"):""}<h3>${title}</h3><button type="button" class="x" onclick="closeModal()" aria-label="${t("close")}">✕</button></header>`}
+function openKbdModal(target="system"){
+  let sel=target==="installer"?S.instKbd:S.kbd;
+  openModal(`${modalHead(t(target==="installer"?"kbdModalInst":"kbdModal"),false,"keyboard")}<div class="content">
+    <div class="search" style="margin-bottom:18px"><input id="kbdSearch" type="text" placeholder="${t("searchKbd")}" autocomplete="off"></div>
+    <div class="kbd-cols"><div><h4>${t("suggested")}</h4><div class="listbox" id="kbdList"></div></div>
+    <div><h4>${t("selectedTop")}</h4><div class="selected-chip" id="kbdSel"></div></div></div></div>
+    <footer><button type="button" class="btn btn-primary" id="kbdSave">${t("save")}</button>
+    <button type="button" class="btn-ghost" onclick="closeModal()">${t("cancel")}</button></footer>`);
+  const list=$("#kbdList"),search=$("#kbdSearch");
+  const draw=()=>{const f=search.value.toLowerCase();
+    list.innerHTML=KBDS.filter(k=>k[1].toLowerCase().includes(f)||k[0].includes(f)).map(k=>
+    `<button type="button" data-kbd="${k[0]}" class="${k[0]===sel?"sel":""}">${k[1]}${k[0]===sel?'<span class="check">✓</span>':""}</button>`).join("");
+    $("#kbdSel").textContent=sel;
+    list.querySelectorAll("button").forEach(b=>b.onclick=()=>{sel=b.dataset.kbd;draw()});};
+  search.oninput=draw;draw();
+  $("#kbdSave").onclick=()=>{if(target==="installer")S.instKbd=sel;else S.kbd=sel;render();closeModal()};
+}
+
+function openNetModal(){
+  const nets=[["CasaNet-5G",92],["CasaNet",74],["Vizinho_2G",41],["Escritorio",63],["CasaNet-2G",58],["FamiliaSilva",47],["RedeLivre",35],["PredioBlocoB",29]];
+  openModal(`${modalHead(t("netModal"),false,"wifi")}<div class="content"><p class="muted small" style="margin-bottom:16px">${t("netHint")}</p>
+  <div class="wifi-list" id="wifiList">${nets.map(n=>`<button type="button" class="radio ${S.wifi===n[0]?"sel":""}" data-wifi="${n[0]}"><span class="dot"></span><span class="ric">${ic("wifi")}</span><span><b>${n[0]}</b><p>${n[1]}% · ${S.wifi===n[0]?t("connected"):t("signal")}</p></span></button>`).join("")}</div>
+  <p class="muted small" id="wifiScrollHint" style="margin-top:10px">${t("scrollNetworks")} ↓</p>
+  </div>`);
+  const wl=$("#wifiList"),wh=$("#wifiScrollHint");
+  const updWifiHint=()=>{if(wh)wh.style.visibility=(wl.scrollHeight>wl.clientHeight+4&&wl.scrollTop+wl.clientHeight<wl.scrollHeight-8)?"visible":"hidden"};
+  wl.addEventListener("scroll",updWifiHint);requestAnimationFrame(updWifiHint);
+  document.querySelectorAll("[data-wifi]").forEach(b=>b.onclick=()=>{
+    const modal=document.querySelector("#ovl .modal");
+    document.querySelectorAll("#ovl button").forEach(x=>x.disabled=true);
+    modal.setAttribute("aria-busy","true");
+    const st=document.createElement("p");st.className="muted small";
+    st.setAttribute("role","status");st.textContent=t("connecting")||"…";
+    modal.querySelector(".content").appendChild(st);
+    modal.focus({preventScroll:true});
+    setTimeout(()=>{S.wifi=b.dataset.wifi;render();closeModal()},900);});
+}
+function openDestModal(){
+  openModal(`${modalHead(t("destModal"),false,"disk")}<div class="content"><p class="muted small" style="margin-bottom:16px">${t("destHint")}</p>
+  ${DISKS.map((d,i)=>`<button type="button" class="radio ${S.disk===i?"sel":""}" data-disk="${i}"><span class="dot"></span><span class="ric">${ic("disk")}</span><span><b>${esc(d.model)}</b><p>${esc(d.dev)} · ${esc(d.kind)} · ${esc(d.size)}</p></span></button>`).join("")}
+  </div>`);
+  document.querySelectorAll("[data-disk]").forEach(b=>b.onclick=()=>{S.disk=+b.dataset.disk;render();closeModal()});
+}
+function openConfirm(){
+  const title={erase:t("confirmTitle"),alongside:t("confirmAlongTitle"),manual:t("confirmManualTitle")}[S.method];
+  const body={erase:t("confirmBody"),alongside:t("confirmAlongBody"),manual:t("confirmManualBody")}[S.method];
+  const action=S.method==="erase"?t("eraseInstall"):t("apply");
+  openModal(`${modalHead(title,true)}<div class="content"><p style="line-height:1.65">${body}</p>
+  <p class="muted small" style="margin-top:12px">${esc(DISKS[S.disk].model)} · ${esc(DISKS[S.disk].dev)} · ${esc(DISKS[S.disk].size)}</p>
+  <h4 style="margin-top:20px;font-size:14px">${t("planTitle")}</h4>
+  <div class="plan-list">${reviewRows().map(r=>`<div class="review-item"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join("")}</div></div>
+  <footer><button type="button" class="btn btn-danger" id="doInstall">${action}</button>
+  <button type="button" class="btn-ghost" onclick="closeModal()">${t("cancel")}</button></footer>`);
+  $("#doInstall").onclick=()=>{closeModal();startInstall()};
+}
+function openPowerConfirm(kind){
+  const title=kind==="reboot"?t("rebootTitle"):t("shutdownTitle");
+  const body=kind==="reboot"?t("rebootBody"):t("shutdownBody");
+  const action=kind==="reboot"?t("reboot"):t("shutdown");
+  openModal(`${modalHead(title,true)}<div class="content"><p style="line-height:1.65">${body}</p></div>
+  <footer><button type="button" class="btn btn-danger" id="doPower">${action}</button>
+  <button type="button" class="btn-ghost" onclick="closeModal()">${t("cancel")}</button></footer>`);
+  $("#doPower").onclick=()=>{S.step=1;S.maxStep=1;S.failed=false;S.installing=false;render();closeModal()};
+}
+/* ---------- editor de armazenamento ---------- */
+function openEditorWarn(){
+  openModal(`${modalHead(t("editorWarnTitle"),true)}<div class="content">
+  <p style="line-height:1.65;margin-bottom:14px">${t("editorWarnBody")}</p>
+  <p style="line-height:1.65"><b>${t("editorWarnBold")}</b></p></div>
+  <footer><button type="button" class="btn btn-warn" id="goEditor">${t("openEditor")}</button>
+  <button type="button" class="btn-ghost" onclick="closeModal()">${t("cancel")}</button></footer>`);
+  $("#goEditor").onclick=()=>{closeModal();openEditor();const er=$("#edReturn");if(er)er.focus()};
+}
+let edDisk=null;
+function reqPanel(){
+  return `<aside class="ed-card req"><h4>${t("req")}</h4><p>${t("reqBody")}</p><p style="margin-top:10px">${t("reqBody2")}</p>
+  <h4 style="margin-top:22px">${t("reqParts")}</h4><p>${t("reqPartsBody")}</p><ul><li>/</li><li>EFI (esp)</li></ul>
+  <p>${t("recommended")}</p><ul><li>/boot</li><li>swap</li></ul>
+  <p style="margin-top:14px"><button type="button" class="link" id="espWhyBtn">${t("espBtn")}</button></p></aside>`;
+}
+function openEditor(){edDisk=null;drawEditor()}
+function closeEditor(){$("#editorRoot").innerHTML="";render()}
+function drawEditor(){
+  const d=edDisk===null?null:DISKS[edDisk];
+  const main=d===null?`
+    <div style="display:flex;align-items:center"><h3 style="flex:1">${t("storage")}</h3>
+    <button type="button" class="dots" id="edMenuBtn" aria-label="Menu">☰</button></div>
+    <div class="menu" id="edMenu" style="top:64px;right:28px"><div class="menu-h">${t("menuLocal")}</div>
+      <button type="button" id="mAdd">${t("menuAddDisk")}</button><button type="button" id="mRefresh">${t("menuRefresh")}</button></div>
+    <table class="disks"><thead><tr><th>${t("colId")}</th><th>${t("colType")}</th><th>${t("colPlace")}</th><th>${t("colSize")}</th></tr></thead>
+    <tbody>${DISKS.map((x,i)=>`<tr><td><button type="button" class="disk-link" data-ed="${i}">${esc(x.id)} — ${esc(x.model)}</button></td>
+      <td>${t("unformatted")}</td><td>${t("local")}</td><td>${esc(x.size)}</td></tr>`).join("")}</tbody></table>`
+  :`<div class="crumbs"><button type="button" id="crumbBack">${t("storage")}</button><span>›</span><span>${esc(d.id)} — ${esc(d.model)}</span></div>
+    <div style="display:flex;align-items:center"><h3 style="flex:1">${t("hardDisk")}</h3>
+    <button type="button" class="dots" id="diskMenuBtn" aria-label="Menu">⋮</button></div>
+    <div class="menu" id="diskMenu" style="top:96px;right:28px">
+      <button type="button" class="danger" id="mTable">${t("createTable")}</button></div>
+    <dl class="dl"><dt>${t("model")}</dt><dd>${esc(d.model)}</dd>
+    <dt>${t("capacity")}</dt><dd>${esc(d.bytes)}</dd>
+    <dt>${t("deviceFile")}</dt><dd>${esc(d.dev)}</dd></dl>
+    <div style="display:flex;align-items:center;margin-top:26px"><h3 style="flex:1;font-size:17px">${t("unformatted")}</h3>
+    <button type="button" class="dots" id="partMenuBtn">⋮</button></div>
+    <div class="menu" id="partMenu" style="right:28px"><button type="button" id="mFormat2">${t("formatPart")}</button></div>
+    <div class="table-slide" id="partSlide"><table class="parts"><thead><tr>
+      <th>${t("colPartition")}</th><th>${t("colUse")}</th><th>${t("colFs")}</th><th>${t("colSize")}</th><th>${t("colMount")}</th><th>${t("colState")}</th></tr></thead><tbody>
+      <tr><td>${esc(d.dev)}${d.id.startsWith("nvme")?"p":""}1</td><td><button type="button" class="disk-link" data-esp="1">${t("useEsp")}</button></td><td>FAT32</td><td>512 MiB</td><td>/boot/efi</td><td>${t("stateExisting")}</td></tr>
+      <tr><td>${esc(d.dev)}${d.id.startsWith("nvme")?"p":""}2</td><td>${t("useRoot")}</td><td>${esc(S.fs)}</td><td>220 GB</td><td>/</td><td>${t("stateExisting")}</td></tr>
+      <tr><td>${esc(d.dev)}${d.id.startsWith("nvme")?"p":""}3</td><td>${t("useSwap")}</td><td>swap</td><td>4 GB</td><td>—</td><td>${t("stateExisting")}</td></tr>
+      <tr><td>—</td><td>${t("useFree")}</td><td>—</td><td>31 GB</td><td>—</td><td>—</td></tr>
+    </tbody></table></div>
+    <div class="slide-indicator" id="slideIndicator"><span id="slideHint">${t("slideMore")} →</span>
+      <div class="slide-track"><div class="slide-thumb" id="slideThumb"></div></div></div>`;
+  $("#editorRoot").innerHTML=`<div class="editor on">
+    <div class="warn-band"><span>${ic("warn")}</span><span>${t("edBand")}</span></div>
+    <div class="editor-body"><section class="ed-card">${main}</section>${reqPanel()}</div>
+    <footer><button type="button" class="btn btn-outline" id="edReturn">← ${t("returnInstall")}</button></footer></div>`;
+  $("#edReturn").onclick=closeEditor;
+  document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{edDisk=+b.dataset.ed;drawEditor()});
+  const toggle=(btn,menu)=>{const b=$(btn),m=$(menu);if(b&&m)b.onclick=e=>{e.stopPropagation();m.classList.toggle("on")}};
+  toggle("#edMenuBtn","#edMenu");toggle("#diskMenuBtn","#diskMenu");toggle("#partMenuBtn","#partMenu");
+  const cb=$("#crumbBack");if(cb)cb.onclick=()=>{edDisk=null;drawEditor()};
+  const mt=$("#mTable");if(mt)mt.onclick=openInitModal;
+  const mf2=$("#mFormat2");
+  if(mf2)mf2.onclick=openFormatModal;
+  const ma=$("#mAdd"),mr=$("#mRefresh");
+  if(ma)ma.onclick=()=>drawEditor();if(mr)mr.onclick=()=>drawEditor();
+  const eb=$("#espWhyBtn");if(eb)eb.onclick=openEspModal;
+  document.querySelectorAll("[data-esp]").forEach(b=>b.onclick=openEspModal);
+  const ps=$("#partSlide");
+  if(ps){
+    const updSlide=()=>{
+      const max=ps.scrollWidth-ps.clientWidth,thumb=$("#slideThumb"),hint=$("#slideHint"),ind=$("#slideIndicator");
+      if(!thumb||!ind)return;
+      ind.style.visibility=max>4?"visible":"hidden";
+      const w=Math.max(18,Math.round(ps.clientWidth/ps.scrollWidth*100));
+      thumb.style.width=w+"%";
+      thumb.style.transform="translateX("+((max>0?ps.scrollLeft/max:0)*(100/w*100-100))+"%)";
+      if(hint)hint.style.visibility=(max>4&&ps.scrollLeft<max-8)?"visible":"hidden";
+    };
+    ps.addEventListener("scroll",updSlide);requestAnimationFrame(updSlide);
+  }
+}
+function openEspModal(){
+  openModal(`${modalHead(t("espTitle"),false,"disk")}<div class="content">
+  <p style="line-height:1.65">${t("espShort")}</p>
+  <details class="tech"><summary>${t("espWhy")}</summary><p>${t("espWhyBody")}</p></details></div>
+  <footer><button type="button" class="btn btn-primary" onclick="closeModal()">${t("close")}</button></footer>`);
+}
+function openInitModal(){
+  const d=DISKS[edDisk];
+  openModal(`${modalHead(t("initDisk")+" "+d.dev,true)}<div class="content"><div class="form-grid">
+    <label for="partSel">${t("partitioning")}</label>
+    <select id="partSel"><option>${t("gptOpt")}</option><option>${t("mbrOpt")}</option><option>${t("noneOpt")}</option></select>
+    <label>${t("overwrite")}</label>
+    <label class="check" style="font-weight:400"><input type="checkbox"> ${t("overwriteZeros")}</label>
+  </div></div><footer><button type="button" class="btn btn-danger" onclick="closeModal()">${t("initialize")}</button>
+  <button type="button" class="btn-ghost" onclick="closeModal()">${t("cancel")}</button></footer>`);
+}
+function openFormatModal(){
+  const d=DISKS[edDisk];
+  openModal(`${modalHead(t("formatTitle")+" "+d.dev,true)}<div class="content"><div class="form-grid">
+    <label for="fmtName">${t("name")}</label><input id="fmtName" type="text" autocomplete="off">
+    <label for="fmtMount">${t("mount")}</label><input id="fmtMount" type="text" placeholder="/" autocomplete="off">
+    <label for="fmtType">${t("type")}</label>
+    <select id="fmtType"><option value="ext4">EXT4</option><option value="xfs">XFS</option><option value="btrfs">BTRFS</option><option value="f2fs">F2FS</option><option value="fat32">FAT32</option><option value="swap">SWAP</option></select>
+    <label>${t("overwrite")}</label>
+    <label class="check" style="font-weight:400"><input type="checkbox"> ${t("overwriteZeros")}</label>
+    <label for="fmtEnc">${t("encryption")}</label>
+    <select id="fmtEnc"><option>${t("noEncryption")}</option><option>LUKS2</option></select>
+  </div></div><footer><button type="button" class="btn btn-danger" onclick="closeModal()">${t("formatBtn")}</button>
+  <button type="button" class="btn-ghost" onclick="closeModal()">${t("cancel")}</button></footer>`);
+  const ft=$("#fmtType");ft.value=["ext4","xfs","btrfs","f2fs"].includes(S.fs)?S.fs:"ext4";
+  ft.onchange=()=>{if(["ext4","xfs","btrfs","f2fs"].includes(ft.value)){S.fs=ft.value;S.method="manual";syncSwap()}};
+}
+/* ---------- instalação simulada ---------- */
+let installTimer=null,installSteps=[],installIdx=0,installCurrent=0;
+function drawInstallSteps(){
+  const ol=$("#instSteps");if(!ol)return;
+  ol.innerHTML=installSteps.map((label,i)=>{
+    const cls=i<installIdx?"done":(i===installIdx?"active":"");
+    const mark=i<installIdx?"✓":(i===installIdx?"…":i+1);
+    return `<li class="${cls}"><span class="st">${mark}</span><span>${label}</span>${i===installIdx?`<span class="doing">${t("inProgress")}</span>`:""}</li>`;
+  }).join("");
+}
+function failInstall(checkpoint){
+  if(installTimer)clearTimeout(installTimer);
+  installTimer=null;
+  S.failCheckpoint=checkpoint==="after"?"after":"before";
+  S.failStage=installSteps[Math.min(installCurrent,installSteps.length-1)]||t("stepBase");
+  S.installing=false;S.failed=true;render();
+}
+function startInstall(){
+  if(installTimer)clearTimeout(installTimer);
+  S.failed=false;S.installing=true;render();
+  installSteps=[t("stepDownload"),t("stepBase"),t("stepDesktop")];
+  if(S.flatpak)installSteps.push(t("stepFlatpak"));
+  if(S.nix&&S.nixAvailable)installSteps.push(t("stepNix"));
+  installSteps.push(t("stepBoot"),t("stepVerify"));
+  installIdx=0;
+  const term=$("#term"),bar=$("#progBar"),label=$("#progLabel");
+  const tick=()=>{
+    if(!S.installing)return;
+    if(installIdx>0&&term)term.innerHTML+=`<div><span class="ok">✓</span> ${installSteps[installIdx-1]}</div>`;
+    if(installIdx>=installSteps.length){
+      if(bar)bar.style.width="100%";if(label)label.textContent="";
+      drawInstallSteps();
+      installTimer=setTimeout(()=>{S.installing=false;S.done=true;render()},650);return;
+    }
+    installCurrent=installIdx;
+    if(label)label.textContent=installSteps[installIdx]+" — "+t("inProgress");
+    if(term){term.innerHTML+=`<div class="dim">→ ${installSteps[installIdx]}…</div>`;term.scrollTop=term.scrollHeight}
+    if(bar)bar.style.width=Math.round(installIdx/installSteps.length*100)+"%";
+    drawInstallSteps();
+    installIdx++;installTimer=setTimeout(tick,1100);
+  };
+  tick();
+}
+/* ---------- rodapé / topo ---------- */
+$("#backBtn").onclick=()=>goStep(S.step-1);
+$("#nextBtn").onclick=()=>goStep(S.step+1);
+const INST_LANGS=[["pt","Português","pt-BR"],["en","English","en-US"],["es","Español","es-ES"]];
+function drawFooter(){
+  const cur=INST_LANGS.find(l=>l[0]===S.lang)||INST_LANGS[0];
+  const lb=$("#footLangBtn"),kb=$("#footKbdBtn"),tb=$("#footThemeBtn"),m=$("#langMenu");
+  if(!lb)return;
+  lb.innerHTML=`${ic("globe")}<span>${cur[1]}</span><span aria-hidden="true">▾</span>`;
+  lb.title=t("installerLang").replace(":","");
+  kb.innerHTML=`${ic("keyboard")}<span>${esc(S.instKbd)}</span>`;
+  kb.title=t("kbdModalInst");kb.setAttribute("aria-label",t("kbdModalInst"));
+  const dark=document.documentElement.dataset.theme==="dark";
+  tb.innerHTML=ic(dark?"sun":"moon");tb.title=t("theme");tb.setAttribute("aria-label",t("theme"));
+  lb.setAttribute("aria-haspopup","menu");
+  lb.setAttribute("aria-expanded",m.classList.contains("on")?"true":"false");
+  m.innerHTML=`<div class="menu-h">${t("installerLang")}</div>`+
+    INST_LANGS.map(l=>`<button type="button" role="menuitem" data-foot-lang="${l[0]}"
+      class="${S.lang===l[0]?"sel":""}">${ic("globe","sm")}${l[1]}${S.lang===l[0]?'<span class="check">✓</span>':""}</button>`).join("");
+  const pm=$("#powerMenu"),pb=$("#topMenuBtn");
+  if(pm&&pb){pb.setAttribute("aria-label",t("powerMenu"));pb.title=t("powerMenu");
+    pm.innerHTML=`<div class="menu-h">${t("powerMenu")}</div>
+      <button type="button" data-power="reboot">${ic("refresh","sm")}${t("reboot")}</button>
+      <button type="button" data-power="shutdown">${ic("power","sm")}${t("shutdown")}</button>`;
+    pm.querySelectorAll("[data-power]").forEach(b=>b.onclick=()=>{pm.classList.remove("on");openPowerConfirm(b.dataset.power)});}
+  m.querySelectorAll("[data-foot-lang]").forEach(b=>b.onclick=()=>{
+    const l=INST_LANGS.find(x=>x[0]===b.dataset.footLang);
+    S.lang=l[0];m.classList.remove("on");render();
+    $("#footLangBtn").setAttribute("aria-expanded","false");
+    $("#footLangBtn").focus({preventScroll:true});});
+}
+$("#footLangBtn").onclick=e=>{e.stopPropagation();$("#powerMenu").classList.remove("on");
+  const m=$("#langMenu"),open=!m.classList.contains("on");
+  m.classList.toggle("on",open);
+  e.currentTarget.setAttribute("aria-expanded",String(open));
+  if(open)(m.querySelector("[data-foot-lang].sel")||m.querySelector("[data-foot-lang]"))
+    ?.focus({preventScroll:true});
+  else e.currentTarget.focus({preventScroll:true});};
+$("#topMenuBtn").onclick=e=>{e.stopPropagation();$("#langMenu").classList.remove("on");$("#powerMenu").classList.toggle("on")};
+$("#footKbdBtn").onclick=()=>{$("#langMenu").classList.remove("on");openKbdModal("installer")};
+$("#footThemeBtn").onclick=()=>{const h=document.documentElement;
+  h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";drawFooter()};
+document.addEventListener("click",e=>{const m=$("#langMenu"),pm=$("#powerMenu");
+  if(m&&!m.contains(e.target))m.classList.remove("on");
+  if(pm&&!pm.contains(e.target))pm.classList.remove("on")});
+document.addEventListener("keydown",e=>{
+  const ovl=$("#ovl");
+  if(e.key==="Tab"&&ovl){
+    const f=modalFocusables();
+    if(!f.length){e.preventDefault();
+      ovl.querySelector(".modal").focus({preventScroll:true});return;}
+    if(!ovl.contains(document.activeElement)){e.preventDefault();f[0].focus();return;}
+  }
+  if(e.key==="Escape"){
+    if(ovl){closeModal();return;}
+    const lm=$("#langMenu"),pm=$("#powerMenu");
+    if(lm.classList.contains("on")){lm.classList.remove("on");
+      $("#footLangBtn").setAttribute("aria-expanded","false");
+      $("#footLangBtn").focus({preventScroll:true});return;}
+    if(pm.classList.contains("on")){pm.classList.remove("on");
+      $("#topMenuBtn").focus({preventScroll:true});}}});
+$("#main").addEventListener("scroll",updateScrollHint);
+window.addEventListener("resize",updateScrollHint);
+render();
+</script>
+</body>
+</html>

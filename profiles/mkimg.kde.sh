@@ -4,7 +4,7 @@
 profile_kde() {
 	profile_custom
 	profile_abbrev="kde"
-	title="Alpinora Desktop (KDE Plasma)"
+	title="Ibex Linux Desktop (KDE Plasma)"
 	desc="Distribuição desktop baseada em Alpine Linux com KDE Plasma.
 		SDDM, Dolphin, Konsole, Firefox e NetworkManager.
 		Use setup-alpine para instalar no disco."
@@ -24,7 +24,7 @@ profile_kde() {
 		sddm sddm-openrc sddm-weston weston-shell-kiosk
 		weston-backend-drm sddm-breeze sddm-kcm
 		breeze breeze-icons breeze-gtk kde-gtk-config
-		kdeplasma-addons minha-distro-wallpapers
+		kdeplasma-addons ibex-wallpapers
 		ocean-sound-theme plasma-welcome
 		plasma-nm plasma-pa plasma-disks
 		plasma-browser-integration
@@ -41,7 +41,7 @@ profile_kde() {
 		kde-cli-tools kio-extras kio-fuse
 		firefox-esr
 		font-noto font-dejavu font-noto-emoji
-		lang musl-locales xdg-user-dirs
+		lang musl-locales xdg-user-dirs kbd-bkeymaps
 		syslinux grub-efi efibootmgr
 		"
 }

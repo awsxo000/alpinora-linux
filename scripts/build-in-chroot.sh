@@ -15,10 +15,16 @@ URL="https://dl-cdn.alpinelinux.org/alpine/${ALPINE_BRANCH}/releases/${ARCH}/${T
 
 if [ ! -f "build/$TARBALL" ]; then
 	echo "==> Baixando $TARBALL"
-	curl -fL -o "build/$TARBALL" "$URL"
-	curl -fL -o "build/$TARBALL.sha256" "$URL.sha256"
-	(cd build && sha256sum -c "$TARBALL.sha256")
+	curl --proto '=https' -fL -o "build/$TARBALL" "$URL"
 fi
+# O checksum é conferido em toda execução, não só no download: um
+# tarball pré-existente (cópia manual, download interrompido, arquivo
+# trocado) entra no chroot como root sem passar por verificação
+# nenhuma se só o caminho de download conferir.
+if [ ! -f "build/$TARBALL.sha256" ]; then
+	curl --proto '=https' -fL -o "build/$TARBALL.sha256" "$URL.sha256"
+fi
+(cd build && sha256sum -c "$TARBALL.sha256")
 
 if [ ! -x "$ROOTFS/bin/sh" ]; then
 	echo "==> Extraindo rootfs"

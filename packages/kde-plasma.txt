@@ -30,11 +30,11 @@ breeze-icons
 breeze-gtk
 kde-gtk-config
 kdeplasma-addons
-# Wallpapers/identidade da Alpinora (pacote nosso, ~1,7 MB) no lugar do
+# Wallpapers/identidade do Ibex Linux (pacote nosso, ~1,7 MB) no lugar do
 # plasma-workspace-wallpapers do Alpine (294 MiB). Aprovado por Wilson
 # em 22/12/2026. Não está nos repos oficiais: gere com
 # "make wallpapers-package" antes de buildar a ISO (live ou instaladora).
-minha-distro-wallpapers
+ibex-wallpapers
 ocean-sound-theme
 plasma-welcome
 
@@ -106,3 +106,5 @@ font-noto-emoji
 lang
 musl-locales
 xdg-user-dirs
+# Mapa de console ABNT2 do loadkmap (KEYMAP=/usr/share/bkeymaps/...)
+kbd-bkeymaps

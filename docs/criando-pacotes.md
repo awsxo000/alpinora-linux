@@ -22,7 +22,7 @@ Exemplo para um script seu chamado `ola-mundo`:
 pkgname=ola-mundo
 pkgver=0.1.0
 pkgrel=0
-pkgdesc="Script de exemplo da Minha Distro"
+pkgdesc="Script de exemplo do Ibex Linux"
 url="https://exemplo.com/ola-mundo"
 arch="noarch"
 license="MIT"

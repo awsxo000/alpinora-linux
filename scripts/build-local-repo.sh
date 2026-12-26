@@ -18,8 +18,7 @@ mkdir -p "$REPO_DIR/$ARCH"
 export REPODEST="$REPO_DIR"
 
 # Sem argumentos compila todos; com argumentos, só os pacotes
-# nomeados (ex.: sh scripts/build-local-repo.sh asap) — o meta-pacote
-# desktop puxa o KDE inteiro como makedepends e nem sempre é preciso.
+# nomeados (ex.: sh scripts/build-local-repo.sh asap).
 for dir in packages-src/*/; do
 	[ -f "$dir/APKBUILD" ] || continue
 	if [ $# -gt 0 ]; then
@@ -29,7 +28,14 @@ for dir in packages-src/*/; do
 		esac
 	fi
 	echo "==> Compilando $dir"
-	(cd "$dir" && $ABUILD -r)
+	# -d (sem checar/instalar dependências): nenhum pacote daqui tem
+	# makedepends (asap é binário pronto, wallpapers é tarball,
+	# ibex-desktop é meta-pacote). O -r antigo instalava os depends
+	# de RUNTIME no host de build e quebrava no meta-pacote (KDE
+	# inteiro; conflito mesa/pulseaudio no host, erro real em
+	# 25/12/2026 na AlpineX). Se um pacote ganhar makedepends de
+	# verdade, instale-as no ambiente de build antes daqui.
+	(cd "$dir" && $ABUILD -d)
 done
 
 # O abuild publica em $REPODEST/<nome-do-diretório-pai>/$ARCH — aqui,
@@ -43,7 +49,7 @@ if [ -d "$REPO_DIR/packages-src/$ARCH" ]; then
 		&& abuild-sign APKINDEX.tar.gz)
 fi
 
-# Pacotes noarch (ex.: minha-distro-wallpapers) ficam no índice de
+# Pacotes noarch (ex.: ibex-wallpapers) ficam no índice de
 # $ARCH, mas o apk fetch procura o arquivo em repo/noarch/. Sem a
 # cópia lá, o mkimage falha com "No such file or directory" mesmo
 # com o .apk presente em repo/$ARCH (erro real em 22/12/2026, na
@@ -60,5 +66,5 @@ done
 
 echo "==> Repositório local atualizado:"
 ls -lh "$REPO_DIR/$ARCH"/
-echo "Publique a pasta repo/ por HTTPS para os sistemas instalados"
-echo "receberem atualizações com 'apk upgrade'."
+echo "Publicacao HTTPS (quando houver host/URL):"
+echo "  sh scripts/publish-repo.sh   # ver docs/repositorio-apk.md"

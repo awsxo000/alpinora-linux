@@ -1,12 +1,19 @@
-# Artefatos de build da distro
+# Build and generated output
 out/
 repo/
-build/
 work/
-aports/
-
-# Tarball de fontes gerado pelo make asap-package
-packages-src/asap/asap-src.tar.gz
-packages-src/asap/asap-src/
-
+build/
+*.iso
+*.apk
+*.img
+*.qcow2
 *.log
+# Generated/local package sources
+packages-src/*/src/
+# Python/cache
+__pycache__/
+*.py[cod]
+# Local environment
+.env
+.env.*
+.DS_Store

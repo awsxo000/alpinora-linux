@@ -128,7 +128,7 @@ em `hidden_files/build-*.log`:
   (senão o repo local ficava fora e o `asap` "não existia");
   `mkimg.custom.sh` remove `network-extras` (conflito `vlan` x
   `ifupdown-ng` do OpenRC atual).
-- ISO instaladora gerada: `out/minha-distro-installer-v3.25-x86_64.iso`
+- ISO instaladora gerada: `out/ibex-installer-v3.25-x86_64.iso`
   (~3,0 GB). A ISO testada na instalação completa abaixo tem SHA256
   `a173222844eed104fd60b615920f31a330eff0e0215719ecac1c898f36efc2be`.
 - Boot em QEMU (TCG, sem KVM, guest com **2 GB** de RAM, disco qcow2
@@ -171,7 +171,7 @@ desktop (limite do screendump/virtio-gpu neste ambiente).
 
 - Rebuild da ISO instaladora com as correções da verificação final
   (`symlink_metadata`) e da espera de DNS do `asap-firstboot`:
-  `out/minha-distro-installer-v3.25-x86_64.iso`, 3.151.036.416 bytes,
+  `out/ibex-installer-v3.25-x86_64.iso`, 3.151.036.416 bytes,
   SHA256 `eb7ae489054a4e7d8c5702f18fd1418f26a4214d183ac141e420a5a0ac3e23c1`.
   O `.apk` do ASAP dentro da ISO é idêntico ao do repo local
   (SHA256 `6171c9582d92938f6660a614004f95bd40d5f554ed0c288d5a3cfa1e0b4ae88b`).
@@ -267,7 +267,7 @@ pendente/aplicar):
    allowlist do backend.
 3. **113 teclados** xkb (allowlist idêntica nos dois lados) + campo de
    teste de teclado na tela de boas-vindas.
-4. Boas-vindas: "Alpinora — aqui simplificamos as coisas".
+4. Boas-vindas: "Ibex Linux — aqui simplificamos as coisas".
 5. Rede compacta: WLAN (Wi-Fi) / eth0 (cabo) / offline.
 6. Recarregar discos virou botão só ícone.
 7. **Instalar ao lado** (`alongside`): usa o espaço livre ou reduz uma
@@ -296,3 +296,43 @@ pendente/aplicar numa instalação real, os 66 locales/113 teclados no
 sistema instalado, hibernação com swap insuficiente em hardware, e
 Flameshot/PrintScreen + OBS no desktop instalado. Tudo isso precisa de
 rebuild da ISO e teste em VM/hardware — esta rodada não gerou ISO.
+
+
+## Filesystem da raiz/home/dados: ext4, XFS, Btrfs e F2FS (23/12/2026)
+
+Pedido do Wilson ("XFS e o máximo de FS possíveis"). O instalador
+aceita `ext4` (padrão), `xfs`, `btrfs` e `f2fs` para a raiz
+(automático/alongside via `root_fs`; manual pelo `fs` de cada partição
+`/` e `/home`, inclusive `/home` existente mantida nesses FS), para
+discos adicionais `data`/`home` (`extra_disks[].fs`) e dentro do LUKS
+da raiz (qualquer FS no mapper). Pacotes: `xfsprogs`, `btrfs-progs` e
+`f2fs-tools` entraram no world do instalador (formatar) e nos `apks`
+da ISO (repo offline), espelhados em `packages/installer.txt`,
+`profiles/genapkovl-installer.sh` e `profiles/mkimg.installer.sh` —
+mesmo caminho do `cryptsetup`. Não entraram em `packages/base.txt`:
+o destino só recebe as ferramentas do FS efetivamente usado
+(instaladas pelo ASAP do repo local, com erro claro se faltarem).
+O initramfs do destino ganha a feature mkinitfs do FS da raiz (e do
+`/home`, se diferente); o fstab grava o FS real com
+`defaults,noatime` e passno 0 fora do ext4.
+
+Limitações desta rodada (validação/proposta/UI avisam, nada é
+silencioso):
+
+- **Swapfile só em ext4 e xfs** (xfs escrevendo zeros, sem extents não
+  escritos). Em btrfs/f2fs o padrão adaptativo vira sem swapfile e
+  pedido explícito de swapfile é erro orientando partição swap.
+- **Hibernação por swapfile (`resume_offset`) só em ext4.** Com raiz
+  xfs/btrfs/f2fs, hibernação exige partição swap (`resume=UUID=`),
+  que continua permitida em qualquer FS. LUKS + hibernação continua
+  recusado.
+- **Btrfs em layout plano**, sem subvolumes (o GRUB lê `/boot` direto
+  na raiz); snapshots/subvolumes ficam para rodada futura.
+- Redução no alongside continua só de partição ext4 existente (a nova
+  raiz pode ser qualquer FS suportado).
+
+**Sem prova ainda**: boot/instalação reais em cada FS (UEFI e BIOS),
+LUKS sobre xfs/btrfs/f2fs com o GRUB desbloqueando, swapfile xfs
+ativando no boot, `/home`/dados em FS diferente da raiz e a matriz de
+combinações em QEMU — esta rodada entregou código + testes unitários,
+sem ISO nova.

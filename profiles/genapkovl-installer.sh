@@ -1,4 +1,5 @@
-#!/bin/sh -e
+#!/bin/sh
+set -eu
 # Overlay (apkovl) do perfil installer: boota SÓ o ambiente do
 # instalador — cage (compositor Wayland de quiosque) + firefox-esr
 # exibindo o ASAP em modo instalador. Sem Plasma, sem SDDM, sem
@@ -6,7 +7,7 @@
 # mas fora do world abaixo, então não entram na RAM.
 #
 # Desenho de privilégios (decisão registrada):
-# - O ASAP roda como ROOT via serviço OpenRC (asap-installer),
+# - O Ibex Installer (ASAP em modo instalador) roda como ROOT via OpenRC,
 #   porque o modo instalador particiona e instala no disco. Ele
 #   escuta só em 127.0.0.1, em porta livre automática (7345-7444),
 #   e grava /run/asap/asap.json com a URL.
@@ -28,7 +29,7 @@
 #   oficial do Alpine. Risco físico conhecido e aceito para mídia
 #   de instalação; não há sshd neste perfil.
 
-HOSTNAME="$1"
+HOSTNAME="${1:-}"
 if [ -z "$HOSTNAME" ]; then
 	echo "usage: $0 hostname"
 	exit 1
@@ -68,18 +69,21 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$tmp"/etc/localtime
 
 makefile root:root 0644 "$tmp"/etc/motd <<'EOF'
 
-  Alpinora — Instalador (base Alpine Linux 3.25)
+  Ibex Linux — Instalador (base Alpine Linux 3.25)
   O instalador gráfico abre sozinho nesta tela.
   Resgate/console: Ctrl+Alt+F2, root sem senha.
-  Logs: /var/log/asap-installer.log e /var/log/installer-kiosk.log
+  Logs: /var/log/ibex-installer.log e /var/log/installer-kiosk.log
 
 EOF
 
-# Teclado ABNT2 no console (o cage recebe o layout via ambiente,
-# no lançador do quiosque: XKB_DEFAULT_LAYOUT=br)
+# Teclado ABNT2 no console como padrão inicial (a escolha na
+# interface troca na hora: gráfico via /run/asap/keyboard vigiado
+# pelo quiosque, console via loadkmap do backend). A variável do
+# serviço loadkmap é KEYMAP (maiúscula) e o mapa vem direto do
+# kbd-bkeymaps — /etc/keymap ninguém cria no live.
 mkdir -p "$tmp"/etc/conf.d
 makefile root:root 0644 "$tmp"/etc/conf.d/loadkmap <<EOF
-keymap="/etc/keymap/br-abnt2.bmap.gz"
+KEYMAP="/usr/share/bkeymaps/br/br-abnt2.bmap.gz"
 EOF
 
 mkdir -p "$tmp"/etc/profile.d
@@ -165,20 +169,26 @@ EOF
 # ASAP em modo instalador, como root, só em 127.0.0.1.
 # A porta é automática (7345-7444): NÃO fixe ASAP_PORT aqui; o
 # lançador do quiosque lê a URL de /run/asap/asap.json.
-makefile root:root 0755 "$tmp"/etc/init.d/asap-installer <<'EOF'
+makefile root:root 0755 "$tmp"/etc/init.d/ibex-installer <<'EOF'
 #!/sbin/openrc-run
 
-description="ASAP em modo instalador (root, 127.0.0.1)"
+description="Ibex Installer (ASAP em modo instalador (root, 127.0.0.1)"
 
-command="/usr/bin/asap"
+command="/usr/bin/ibex-installer"
 command_args="serve --host 127.0.0.1 --port auto
 	--runtime-dir /run/asap
 	--modules-dir /usr/share/asap/modules
 	--static-dir /usr/share/asap/frontend"
-command_background="yes"
-pidfile="/run/asap-installer.pid"
-output_log="/var/log/asap-installer.log"
-error_log="/var/log/asap-installer.log"
+# supervise-daemon reinicia o instalador se ele cair (tela preta
+# sem saída é o pior caso numa mídia de instalação); com ele,
+# command_background não é usado — quem backgrounda é o supervisor.
+supervisor="supervise-daemon"
+respawn_delay=2
+respawn_max=10
+respawn_period=60
+pidfile="/run/ibex-installer.pid"
+output_log="/var/log/ibex-installer.log"
+error_log="/var/log/ibex-installer.log"
 
 depend() {
 	need localmount dbus
@@ -197,6 +207,49 @@ start_pre() {
 }
 EOF
 
+# Contrato Nix da mídia (Fase 0A, config.env da distro): fonte
+# única runtime de "Nix disponível nesta mídia". SEMPRE grava
+# /etc/conf.d/ibex-installer (mesmo nome do serviço OpenRC
+# ibex-installer, que o openrc-run lê e exporta ao backend):
+# IBEX_ENABLE_NIX (0/1) + ASAP_NIX_INSTALLER_SHA256 (vazio ou
+# 64 hex auditado). Disponível = IBEX_ENABLE_NIX=1 E hash válido;
+# qualquer outro caso o backend expõe nix_available=false e a
+# interface marca o Nix indisponível nesta mídia (sem prometer
+# ativação posterior). Nix habilitado sem hash válido = falha
+# aqui também, nunca ISO com Nix quebrado em silêncio. Hash de
+# script público não é segredo: arquivo 0644 root:root.
+case "${IBEX_ENABLE_NIX:-0}" in
+0|1) ;;
+*)
+	echo "ERRO: IBEX_ENABLE_NIX inválido (esperado 0 ou 1)" >&2
+	exit 1 ;;
+esac
+case "${ASAP_NIX_INSTALLER_SHA256:-}" in
+"") ;;
+*[!0-9a-fA-F]*)
+	echo "ERRO: ASAP_NIX_INSTALLER_SHA256 inválido (esperado 64 hex)" >&2
+	exit 1 ;;
+*)
+	if [ "${#ASAP_NIX_INSTALLER_SHA256}" -ne 64 ]; then
+		echo "ERRO: ASAP_NIX_INSTALLER_SHA256 inválido (esperado 64 hex)" >&2
+		exit 1
+	fi
+	;;
+esac
+if [ "${IBEX_ENABLE_NIX:-0}" = "1" ] && [ -z "${ASAP_NIX_INSTALLER_SHA256:-}" ]; then
+	echo "ERRO: IBEX_ENABLE_NIX=1 sem ASAP_NIX_INSTALLER_SHA256 (config.env)" >&2
+	exit 1
+fi
+mkdir -p "$tmp"/etc/conf.d
+# Valores já validados acima (0/1 e vazio/64 hex): seguros para
+# interpolar no arquivo que o OpenRC vai sourcear.
+makefile root:root 0644 "$tmp"/etc/conf.d/ibex-installer <<EOF
+# Gerenciado pelo Ibex Linux — contrato Nix desta mídia.
+# Disponível somente com IBEX_ENABLE_NIX=1 e hash válido (64 hex).
+export IBEX_ENABLE_NIX=${IBEX_ENABLE_NIX:-0}
+export ASAP_NIX_INSTALLER_SHA256=${ASAP_NIX_INSTALLER_SHA256:-}
+EOF
+
 # Lançador do quiosque: espera o ASAP publicar a URL e abre
 # cage + Firefox nela. Roda como o usuário installer.
 makefile root:root 0755 "$tmp"/usr/local/bin/installer-kiosk <<'EOF'
@@ -210,8 +263,38 @@ export HOME=/home/installer
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export LANG=pt_BR.UTF-8
 export LANGUAGE=pt_BR:pt:en
-export XKB_DEFAULT_LAYOUT=br
-export XKB_DEFAULT_VARIANT=abnt2
+# Teclado da sessão: padrão br/abnt2, trocável na interface. O
+# backend grava a escolha em /run/asap/keyboard (POST
+# /api/installer/keyboard) e este lançador reinicia o cage com o
+# novo layout — o cage só lê XKB_DEFAULT_* na inicialização.
+keyboard_file=/run/asap/keyboard
+read_keyboard() {
+	layout=br
+	variant=abnt2
+	if [ -f "$keyboard_file" ]; then
+		l=$(sed -n 's/^layout=//p' "$keyboard_file" | head -n 1)
+		v=$(sed -n 's/^variant=//p' "$keyboard_file" | head -n 1)
+		case "$l" in
+		'' | *[!a-z0-9_-]*) ;;
+		*)
+			layout=$l
+			variant=$v
+			;;
+		esac
+		case "$variant" in
+		*[!a-z0-9_-]*) variant="" ;;
+		esac
+	fi
+	export XKB_DEFAULT_LAYOUT="$layout"
+	if [ -n "$variant" ]; then
+		export XKB_DEFAULT_VARIANT="$variant"
+	else
+		unset XKB_DEFAULT_VARIANT
+	fi
+}
+read_url() {
+	sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' /run/asap/asap.json 2>/dev/null | head -n 1
+}
 export MOZ_ENABLE_WAYLAND=1
 # Sem GPU utilizável, o Firefox em software ainda funciona.
 export MOZ_WEBRENDER=0
@@ -240,26 +323,50 @@ fi
 url=""
 i=0
 while [ "$i" -lt 120 ]; do
-	if [ -f /run/asap/asap.json ]; then
-		url=$(sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' \
-			/run/asap/asap.json | head -n 1)
-		[ -n "$url" ] && break
-	fi
+	url=$(read_url)
+	[ -n "$url" ] && break
 	i=$((i + 1))
 	sleep 1
 done
 
 if [ -z "$url" ]; then
 	echo "installer-kiosk: ASAP não publicou /run/asap/asap.json" >&2
-	echo "veja /var/log/asap-installer.log (Ctrl+Alt+F2)" >&2
+	echo "veja /var/log/ibex-installer.log (Ctrl+Alt+F2)" >&2
 	exit 1
 fi
 
-echo "installer-kiosk: abrindo $url"
-
 while true; do
+	read_keyboard
+	# Backend pode ter reiniciado (supervise-daemon) com outra porta:
+	# relê a URL a cada subida em vez de ficar na primeira.
+	url_now=$(read_url)
+	[ -n "$url_now" ] && url=$url_now
+	echo "installer-kiosk: abrindo $url (teclado $XKB_DEFAULT_LAYOUT${XKB_DEFAULT_VARIANT:+/$XKB_DEFAULT_VARIANT})"
 	cage -- firefox-esr --kiosk --no-remote \
-		--profile "$HOME/.mozilla-installer" "$url"
+		--profile "$HOME/.mozilla-installer" "$url" &
+	cage_pid=$!
+	keyboard_seen=$(cat "$keyboard_file" 2>/dev/null)
+	restart_reason=""
+	while kill -0 "$cage_pid" 2>/dev/null; do
+		sleep 1
+		keyboard_now=$(cat "$keyboard_file" 2>/dev/null)
+		if [ -n "$keyboard_now" ] && [ "$keyboard_now" != "$keyboard_seen" ]; then
+			restart_reason="teclado da sessão alterado"
+			break
+		fi
+		url_now=$(read_url)
+		if [ -n "$url_now" ] && [ "$url_now" != "$url" ]; then
+			restart_reason="backend reiniciou (nova URL $url_now)"
+			break
+		fi
+	done
+	if [ -n "$restart_reason" ]; then
+		echo "installer-kiosk: reiniciando o quiosque: $restart_reason" >&2
+		kill "$cage_pid" 2>/dev/null
+	fi
+	wait "$cage_pid" 2>/dev/null
+	# Firefox órfão seguraria o perfil e a próxima subida falharia.
+	killall firefox-esr 2>/dev/null || true
 	echo "installer-kiosk: cage/firefox encerrou; reiniciando em 2s" >&2
 	sleep 2
 done
@@ -278,7 +385,7 @@ output_log="/var/log/installer-kiosk.log"
 error_log="/var/log/installer-kiosk.log"
 
 depend() {
-	need localmount dbus seatd usuario-installer asap-installer
+	need localmount dbus seatd usuario-installer ibex-installer
 	after networkmanager udev-settle
 }
 
@@ -313,6 +420,9 @@ sgdisk
 e2fsprogs
 e2fsprogs-extra
 dosfstools
+xfsprogs
+btrfs-progs
+f2fs-tools
 grub-efi
 efibootmgr
 curl
@@ -330,6 +440,7 @@ seatd
 seatd-openrc
 cage
 xkeyboard-config
+kbd-bkeymaps
 mesa-dri-gallium
 firefox-esr
 font-noto
@@ -351,6 +462,8 @@ linux-firmware-mediatek
 linux-firmware-qca
 linux-firmware-rtlwifi
 linux-firmware-realtek
+linux-firmware-amdgpu
+linux-firmware-rtl_nic
 EOF
 
 rc_add devfs sysinit
@@ -375,7 +488,7 @@ rc_add seatd default
 rc_add networkmanager default
 rc_add chronyd default
 rc_add usuario-installer default
-rc_add asap-installer default
+rc_add ibex-installer default
 rc_add installer-kiosk default
 
 rc_add mount-ro shutdown

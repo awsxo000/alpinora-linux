@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Alpinora · Instalador — protótipo: fluxo em passos</title>
+<!--
+  PROTÓTIPO VARIANTE clicável (dados fictícios), 24/12/2026: fluxo em
+  passos, um por tela, para Wilson comparar com o modelo Visão geral +
+  Resumo (instalador-prototipo-duas-abas.html, intocado). Sem tocar no
+  instalador real e sem ISO. Decisões reaproveitadas: só KDE padrão e
+  GNOME, linguagem de usuário, rodapé com idioma do instalador e layout
+  do teclado, aviso sutil de pendência, selos só com ícones, telas sem
+  rolagem vertical usando a largura, PT/EN/ES, tema claro/escuro.
+  Nesta variante esse conteúdo de apresentação fica fora do
+  instalador, como parte do teste de simplicidade. Terminal só aparece após confirmar na caixinha de
+  perda de dados, com Nix/Flatpak/OpenGL durante a instalação.
+-->
+<style>
+:root{
+  --bg:#f3f5f3;--surface:#fff;--surface2:#f8faf8;--surface3:#eef2ef;
+  --border:#e1e6e2;--border2:#cbd4ce;--ink:#0f1814;--ink2:#3b4942;--ink3:#6b7a72;
+  --brand:#0f7b6c;--brand2:#0a5f53;--soft:#e3f2ee;--brandink:#0a5f53;--glow:rgba(15,123,108,.18);
+  --ok:#177a3c;--oksoft:#e4f5ea;--okbord:#bfe6cd;
+  --warn:#8a5a0b;--warnsoft:#fdf2dd;--warnbord:#f0d7a6;
+  --danger:#b0312a;--dangersoft:#fcebea;--dangerbord:#f2c7c4;
+  --term-bg:#0c1512;--term-ink:#c9e8dc;--term-dim:#7fa295;--term-ok:#5fd28b;
+  --shadow:0 1px 2px rgba(15,24,20,.04),0 14px 34px -22px rgba(15,24,20,.35);
+  --font:"Inter","Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html[data-theme="dark"]{
+  --bg:#0d1412;--surface:#131c19;--surface2:#16211d;--surface3:#1b2723;
+  --border:#24322d;--border2:#32453d;--ink:#eaf2ee;--ink2:#c2d0c9;--ink3:#8d9d95;
+  --brand:#2bbfa5;--brand2:#43d3b9;--soft:#12312b;--brandink:#7fe3d0;--glow:rgba(43,191,165,.22);
+  --ok:#5fd28b;--oksoft:#112a1d;--okbord:#1f4630;
+  --warn:#e7b45c;--warnsoft:#2a2111;--warnbord:#4a3a1a;
+  --danger:#f08a82;--dangersoft:#2b1514;--dangerbord:#4c2422;
+  --term-bg:#08100d;--shadow:0 1px 2px rgba(0,0,0,.3),0 14px 34px -22px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}
+input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:none;box-shadow:0 0 0 3px var(--glow);border-color:var(--brand)}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.sm{width:15px;height:15px}
+header{display:flex;align-items:center;gap:14px;padding:9px 22px 4px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center}
+.logo small{display:block;font-weight:500;color:var(--ink3);font-size:.7rem;letter-spacing:.4px;text-transform:uppercase}
+.badge{font-size:.66rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--warn);background:var(--warnsoft);border:1px solid var(--warnbord);padding:3px 9px;border-radius:99px}
+.spacer{flex:1}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;color:var(--ink2)}
+/* indicador horizontal de passos */
+.steps{display:flex;align-items:flex-start;padding:8px 26px 10px;border-bottom:1px solid var(--border)}
+.stepbtn{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:92px;color:var(--ink3);font-size:.78rem;font-weight:600;padding:2px 4px;border-radius:10px;position:relative}
+.stepbtn .dot{width:27px;height:27px;border-radius:50%;border:2px solid var(--border2);background:var(--surface);display:grid;place-items:center;font-size:.8rem;color:var(--ink3);z-index:1}
+.stepbtn.done{color:var(--ink2)}
+.stepbtn.done .dot{background:var(--oksoft);border-color:var(--okbord);color:var(--ok)}
+.stepbtn.now{color:var(--brandink)}
+.stepbtn.now .dot{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 4px var(--glow)}
+.stepbtn:disabled{cursor:default;opacity:.75}
+.stepbtn:not(:disabled):hover{color:var(--ink)}
+.stepbar{flex:1;height:2px;background:var(--border);margin-top:15px;border-radius:2px}
+.stepbar.done{background:var(--okbord)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.panel{display:none;flex:1;min-height:0;width:100%;max-width:1260px;margin:0 auto;padding:16px 28px 8px;flex-direction:column}
+.panel.active{display:flex}
+h1{font-size:1.4rem;margin:0}
+.sub{color:var(--ink3);margin:3px 0 0;font-size:.93rem}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:10px 0}
+.nav{display:flex;align-items:center;gap:12px;padding:8px 0 4px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:12px;font-weight:700;border:1px solid var(--border);background:var(--surface)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.note{display:inline-flex;align-items:center;gap:7px;color:var(--warn);font-weight:600;font-size:.87rem}
+.note span{text-decoration:underline;text-underline-offset:3px}
+.oknote{display:inline-flex;align-items:center;gap:7px;color:var(--ok);font-weight:600;font-size:.87rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+/* boas-vindas */
+.welcome{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch}
+.welcome .lead{padding:22px 24px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.welcome .lead p{margin:0;color:var(--ink2);line-height:1.55}
+.welcome ul{margin:2px 0 0;padding-left:19px;color:var(--ink2);line-height:1.65}
+.machine{padding:16px 18px}
+.machine h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.7px;color:var(--ink3);margin:0 0 10px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+.mitem{display:flex;gap:9px;align-items:center;color:var(--ink2);font-size:.9rem}
+.mitem .ico{color:var(--brandink)}
+.mitem b{color:var(--ink);font-weight:600}
+/* ambiente */
+.envgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.envcard{text-align:left;padding:22px;border-radius:18px;border:2px solid var(--border);background:var(--surface);box-shadow:var(--shadow);position:relative}
+.envcard:hover{border-color:var(--border2)}
+.envcard.on{border-color:var(--brand);background:var(--soft)}
+.envcard .tile{width:52px;height:52px;border-radius:14px;background:var(--soft);color:var(--brandink);display:grid;place-items:center}
+.envcard.on .tile{background:var(--surface)}
+.envcard h2{margin:12px 0 5px;font-size:1.25rem;display:flex;gap:9px;align-items:center}
+.envcard p{margin:0 0 12px;color:var(--ink2);line-height:1.5}
+.tag{font-size:.68rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--brandink);background:var(--surface);border:1px solid var(--border);padding:2px 8px;border-radius:99px}
+.dl{display:flex;gap:7px;align-items:center;color:var(--ink3);font-size:.86rem}
+.envcard .check{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:none;place-items:center}
+.envcard.on .check{display:grid}
+/* formulários */
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:.82rem;font-weight:700;color:var(--ink2)}
+.field select,.field input{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:11px 12px;width:100%}
+.hint{color:var(--ink3);font-size:.86rem;line-height:1.5;margin:0}
+.toggle{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface);text-align:left;width:100%}
+.toggle .sw{width:42px;height:24px;border-radius:99px;background:var(--surface3);border:1px solid var(--border2);position:relative;flex:none}
+.toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.toggle.on .sw{background:var(--brand);border-color:var(--brand)}
+.toggle.on .sw::after{left:20px}
+.toggle b{display:block;font-size:.93rem}
+.toggle small{color:var(--ink3);line-height:1.35}
+/* rede */
+.netgrid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;align-items:stretch}
+.netlist{padding:8px;display:flex;flex-direction:column;gap:4px}
+.netrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;text-align:left;width:100%}
+.netrow:hover{background:var(--surface2)}
+.netrow.on{background:var(--soft)}
+.netrow .grow{flex:1}
+.netrow b{display:block}
+.netrow small{color:var(--ink3)}
+.netstatus{padding:20px;display:flex;flex-direction:column;justify-content:center;gap:9px;text-align:center;align-items:center}
+.netstatus .big{width:56px;height:56px;border-radius:50%;background:var(--oksoft);color:var(--ok);display:grid;place-items:center}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--brand);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* resumo */
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.sumrow{display:flex;align-items:center;gap:11px;padding:11px 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface);text-align:left;width:100%}
+.sumrow:hover{border-color:var(--border2)}
+.sumrow .ico{color:var(--brandink)}
+.sumrow .grow{flex:1;min-width:0}
+.sumrow small{display:block;color:var(--ink3);font-size:.76rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.sumrow b{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.seal{color:var(--ok)}
+.seal.warn{color:var(--warn)}
+.applybar{display:flex;align-items:center;gap:16px;margin-top:2px}
+.applybar .grow{flex:1}
+/* instalação */
+.installgrid{display:none;flex:1;min-height:0;grid-template-columns:360px 1fr;gap:18px;padding:6px 0}
+.installgrid.on{display:grid}
+.stages{padding:16px;display:flex;flex-direction:column;gap:11px}
+.stage{display:flex;gap:10px;align-items:center;color:var(--ink3);font-size:.92rem}
+.stage .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);display:grid;place-items:center;flex:none;background:var(--surface)}
+.stage.doing{color:var(--ink);font-weight:600}
+.stage.doing .dot{border-color:var(--brand)}
+.stage.done{color:var(--ink2)}
+.stage.done .dot{background:var(--oksoft);border-color:var(--okbord);color:var(--ok)}
+.progress{height:8px;border-radius:99px;background:var(--surface3);overflow:hidden;margin-top:auto}
+.progress i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .4s}
+.term{background:var(--term-bg);color:var(--term-ink);border-radius:16px;padding:16px 18px;font-family:var(--mono);font-size:.84rem;line-height:1.65;overflow:hidden;display:flex;flex-direction:column}
+.term h2{font-family:var(--font);font-size:.8rem;text-transform:uppercase;letter-spacing:.7px;color:var(--term-dim);margin:0 0 9px}
+.term .lines{flex:1;overflow:hidden}
+.term .ok{color:var(--term-ok)}
+.donebar{display:none;align-items:center;gap:12px;background:var(--oksoft);border:1px solid var(--okbord);color:var(--ok);border-radius:13px;padding:12px 16px;font-weight:700}
+.donebar.on{display:flex}
+/* modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(8,14,12,.5);place-items:center;z-index:20}
+.overlay.on{display:grid}
+.modal{background:var(--surface);border-radius:18px;padding:24px;width:min(480px,92vw);box-shadow:var(--shadow)}
+.modal h2{margin:0 0 8px;font-size:1.15rem;display:flex;gap:10px;align-items:center}
+.modal h2 .ico{color:var(--danger)}
+.modal p{color:var(--ink2);line-height:1.55;margin:0 0 18px}
+.modal .row{display:flex;justify-content:flex-end;gap:10px}
+footer{display:flex;align-items:center;gap:13px;padding:7px 22px;border-top:1px solid var(--border);color:var(--ink3);font-size:.82rem;background:var(--surface2)}
+footer select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:.82rem}
+footer .flabel{display:flex;align-items:center;gap:7px}
+@media (max-width:980px),(max-height:700px){
+  body{overflow:auto;height:auto;min-height:100dvh}
+  .panel{overflow:visible}.welcome,.envgrid,.cols3,.cols2,.netgrid,.sumgrid,.installgrid{grid-template-columns:1fr}
+  .steps{overflow-x:auto}.stepbtn{min-width:76px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="mark">▲</span><span>Alpinora<small data-i18n="installer">Instalador</small></span></div>
+  <span class="badge" data-i18n="proto">Protótipo</span>
+  <span class="spacer"></span>
+  <button class="iconbtn" id="theme" aria-label="Tema">◐</button>
+</header>
+<nav class="steps" id="steps" aria-label="Passos"></nav>
+<main id="main"></main>
+<footer>
+  <span class="flabel">◎ <label for="lang" data-i18n="installerLang">Idioma do instalador</label>
+    <select id="lang"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></span>
+  <span class="flabel">⌨ <label for="footkbd" data-i18n="keyboard">Teclado</label>
+    <select id="footkbd"><option>ABNT2</option><option>US International</option><option>US</option><option>ES</option><option>DE</option></select></span>
+  <span class="spacer"></span><span data-i18n="protoNote">Protótipo para aprovação visual — nenhuma ação real é executada.</span>
+</footer>
+<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true">
+  <h2>⚠ <span data-i18n="confirmTitle">Apagar o disco e instalar?</span></h2>
+  <p id="confirmText"></p>
+  <div class="row"><button class="btn" id="cancel" data-i18n="cancel">Cancelar</button>
+  <button class="btn danger" id="confirm" data-i18n="eraseInstall">Apagar e instalar</button></div>
+</div></div>
+<script>
+"use strict";
+const STR={
+pt:{installer:"Instalador",proto:"Protótipo",protoNote:"Protótipo para aprovação visual — nenhuma ação real é executada.",installerLang:"Idioma do instalador",keyboard:"Teclado",
+s1:"Boas-vindas",s2:"Ambiente",s3:"Idioma e região",s4:"Rede",s5:"Armazenamento",s6:"Sistema e usuário",s7:"Resumo",
+back:"Voltar",next:"Continuar",apply:"Aplicar e instalar",cancel:"Cancelar",eraseInstall:"Apagar e instalar",again:"Simular de novo",
+wTitle:"Bem-vindo à Alpinora",wSub:"Um passo de cada vez, sem pressa. Nada é gravado no disco até você confirmar no fim.",
+wLead:"Esta edição baixa o sistema durante a instalação, então a rede precisa estar conectada. Ao final, o sistema já nasce completo no primeiro login.",
+w1:"Escolha o ambiente e as configurações nos próximos passos",w2:"Confira tudo no Resumo e aplique de uma vez",w3:"Acompanhe a instalação com progresso e registro ao vivo",
+machine:"Esta máquina",mModel:"Notebook",mCpu:"Processador",mRam:"Memória",mDisk:"Disco",mVideo:"Vídeo",mFw:"Firmware",mNet:"Rede",
+envTitle:"Ambiente de trabalho",envSub:"O ambiente que abre depois da instalação. Dá para trocar depois, mas escolha com calma.",
+kdeD:"Completo e familiar, com painel, menu e loja de aplicativos. É o ambiente padrão da Alpinora.",gnomeD:"Limpo e direto, com grade de aplicativos e loja própria. Menos opções, menos distração.",
+def:"Padrão",download:"Download estimado",locTitle:"Idioma e região",locSub:"Como o sistema nasce falando, digitando e marcando as horas.",
+sysLang:"Idioma do sistema",tz:"Fuso horário",locHint:"O idioma do instalador e o layout do teclado também podem ser trocados no rodapé, a qualquer momento.",
+netTitle:"Rede",netSub:"A instalação baixa o sistema, então precisamos de uma conexão funcionando.",
+eth:"Cabo Ethernet",connected:"Conectado",connecting:"Conectando…",tapConnect:"Toque para conectar",netOk:"Conexão pronta",netOkD:"Qualquer conexão serve: cabo ou Wi-Fi. O download estimado aparece no Resumo.",
+stTitle:"Armazenamento",stSub:"Onde a Alpinora vai morar. O disco só é apagado depois da sua confirmação no Resumo.",
+disk:"Disco",mode:"Modo",erase:"Apagar o disco todo",alongside:"Ao lado do sistema atual",manual:"Particionamento manual",fs:"Sistema de arquivos",swap:"Swap",swapAuto:"Automático",swapPart:"Partição dedicada",swapOff:"Sem swap",hib:"Hibernação",hibD:"Guardar a sessão no disco ao hibernar",boot:"Inicialização",luks:"Criptografia do disco (LUKS2)",luksD:"Pede uma senha ao ligar o computador",
+suTitle:"Sistema e usuário",suSub:"O nome da máquina e a sua conta principal.",
+hostname:"Nome do computador",username:"Usuário",password:"Senha",passPh:"Crie uma senha",doas:"Administrador (doas)",doasD:"Permite tarefas de administração com a sua senha",ssh:"Acesso remoto (SSH)",sshD:"Entrar nesta máquina por outra, com chave",root:"Conta root",rootD:"Desativada por padrão, como deve ser",
+needPass:"Falta criar a senha do usuário",needUser:"Falta o nome do usuário",needHost:"Falta o nome do computador",shortPass:"senha do usuário",shortUser:"nome do usuário",shortHost:"nome do computador",
+sumTitle:"Resumo",sumSub:"Como ficou depois de passar por cada passo. Toque num item para voltar e ajustar.",
+cEnv:"Ambiente",cLoc:"Idioma e região",cNet:"Rede",cDisk:"Armazenamento",cUser:"Usuário",cSys:"Sistema",
+applyNote:"Aplica todas as configurações de uma vez e instala a Alpinora.",allOk:"Tudo configurado",pending:"Falta configurar:",
+confirmTitle:"Apagar o disco e instalar?",confirmText:"Isso apaga o disco {disk} e pode causar perda de dados. Confira se não há nada importante nele sem cópia.",
+installing:"Instalando a Alpinora",termTitle:"O que está sendo feito",done:"Instalação concluída. Reinicie e entre com o seu usuário.",
+stg1:"Preparar o disco",stg2:"Baixar e instalar o sistema",stg3:"Ambiente de trabalho",stg4:"Nix + Home Manager (OBS, btop)",stg5:"Flatpak e loja de aplicativos",stg6:"Drivers gráficos (OpenGL)",stg7:"Finalizar e conferir",
+log1:"partições criadas e formatadas",log2:"pacotes baixados dos repositórios oficiais",log3:"ambiente instalado e tela de login pronta",log4:"OBS e btop instalados no perfil do usuário",log5:"Flathub configurado para o usuário",log6:"Mesa/OpenGL 64 e 32 bits conferidos",log7:"verificação final: tudo no lugar"},
+en:{installer:"Installer",proto:"Prototype",protoNote:"Prototype for visual approval — no real action is performed.",installerLang:"Installer language",keyboard:"Keyboard",
+s1:"Welcome",s2:"Desktop",s3:"Language & region",s4:"Network",s5:"Storage",s6:"System & user",s7:"Summary",
+back:"Back",next:"Continue",apply:"Apply and install",cancel:"Cancel",eraseInstall:"Erase and install",again:"Simulate again",
+wTitle:"Welcome to Alpinora",wSub:"One step at a time, no rush. Nothing is written to disk until you confirm at the end.",
+wLead:"This edition downloads the system during installation, so the network must be connected. When it finishes, the system is complete at first login.",
+w1:"Choose the desktop and settings in the next steps",w2:"Review everything in the Summary and apply it at once",w3:"Follow the installation with live progress and log",
+machine:"This machine",mModel:"Laptop",mCpu:"Processor",mRam:"Memory",mDisk:"Disk",mVideo:"Graphics",mFw:"Firmware",mNet:"Network",
+envTitle:"Desktop environment",envSub:"The desktop that opens after installation. You can change later, but choose calmly.",
+kdeD:"Complete and familiar, with panel, menu and app store. It is Alpinora's default desktop.",gnomeD:"Clean and direct, with an app grid and its own store. Fewer options, fewer distractions.",
+def:"Default",download:"Estimated download",locTitle:"Language & region",locSub:"How the system starts out speaking, typing and telling time.",
+sysLang:"System language",tz:"Time zone",locHint:"The installer language and keyboard layout can also be changed in the footer, at any time.",
+netTitle:"Network",netSub:"The installation downloads the system, so we need a working connection.",
+eth:"Ethernet cable",connected:"Connected",connecting:"Connecting…",tapConnect:"Tap to connect",netOk:"Connection ready",netOkD:"Any connection works: cable or Wi-Fi. The estimated download appears in the Summary.",
+stTitle:"Storage",stSub:"Where Alpinora will live. The disk is only erased after your confirmation in the Summary.",
+disk:"Disk",mode:"Mode",erase:"Erase the whole disk",alongside:"Alongside the current system",manual:"Manual partitioning",fs:"File system",swap:"Swap",swapAuto:"Automatic",swapPart:"Dedicated partition",swapOff:"No swap",hib:"Hibernation",hibD:"Save the session to disk when hibernating",boot:"Boot",luks:"Disk encryption (LUKS2)",luksD:"Asks for a password when the computer starts",
+suTitle:"System & user",suSub:"The machine name and your main account.",
+hostname:"Computer name",username:"User",password:"Password",passPh:"Create a password",doas:"Administrator (doas)",doasD:"Allows administration tasks with your password",ssh:"Remote access (SSH)",sshD:"Log into this machine from another, with a key",root:"Root account",rootD:"Disabled by default, as it should be",
+needPass:"User password still missing",needUser:"User name still missing",needHost:"Computer name still missing",shortPass:"user password",shortUser:"user name",shortHost:"computer name",
+sumTitle:"Summary",sumSub:"How everything ended up after each step. Tap an item to go back and adjust it.",
+cEnv:"Desktop",cLoc:"Language & region",cNet:"Network",cDisk:"Storage",cUser:"User",cSys:"System",
+applyNote:"Applies all settings at once and installs Alpinora.",allOk:"Everything configured",pending:"Still to configure:",
+confirmTitle:"Erase the disk and install?",confirmText:"This erases disk {disk} and may cause data loss. Make sure nothing important is on it without a copy.",
+installing:"Installing Alpinora",termTitle:"What is being done",done:"Installation complete. Restart and log in with your user.",
+stg1:"Prepare the disk",stg2:"Download and install the system",stg3:"Desktop environment",stg4:"Nix + Home Manager (OBS, btop)",stg5:"Flatpak and app store",stg6:"Graphics drivers (OpenGL)",stg7:"Finish and verify",
+log1:"partitions created and formatted",log2:"packages downloaded from the official repositories",log3:"desktop installed and login screen ready",log4:"OBS and btop installed in the user profile",log5:"Flathub configured for the user",log6:"Mesa/OpenGL 64 and 32 bit verified",log7:"final check: everything in place"},
+es:{installer:"Instalador",proto:"Prototipo",protoNote:"Prototipo para aprobación visual — no se ejecuta ninguna acción real.",installerLang:"Idioma del instalador",keyboard:"Teclado",
+s1:"Bienvenida",s2:"Entorno",s3:"Idioma y región",s4:"Red",s5:"Almacenamiento",s6:"Sistema y usuario",s7:"Resumen",
+back:"Atrás",next:"Continuar",apply:"Aplicar e instalar",cancel:"Cancelar",eraseInstall:"Borrar e instalar",again:"Simular de nuevo",
+wTitle:"Bienvenido a Alpinora",wSub:"Un paso a la vez, sin prisa. Nada se graba en el disco hasta que confirmes al final.",
+wLead:"Esta edición descarga el sistema durante la instalación, así que la red debe estar conectada. Al terminar, el sistema nace completo en el primer inicio.",
+w1:"Elige el entorno y los ajustes en los próximos pasos",w2:"Revisa todo en el Resumen y aplícalo de una vez",w3:"Sigue la instalación con progreso y registro en vivo",
+machine:"Esta máquina",mModel:"Portátil",mCpu:"Procesador",mRam:"Memoria",mDisk:"Disco",mVideo:"Vídeo",mFw:"Firmware",mNet:"Red",
+envTitle:"Entorno de escritorio",envSub:"El entorno que se abre después de la instalación. Puedes cambiarlo luego, pero elige con calma.",
+kdeD:"Completo y familiar, con panel, menú y tienda de aplicaciones. Es el entorno predeterminado de Alpinora.",gnomeD:"Limpio y directo, con cuadrícula de aplicaciones y tienda propia. Menos opciones, menos distracciones.",
+def:"Predeterminado",download:"Descarga estimada",locTitle:"Idioma y región",locSub:"Cómo nace el sistema hablando, escribiendo y marcando la hora.",
+sysLang:"Idioma del sistema",tz:"Zona horaria",locHint:"El idioma del instalador y la distribución del teclado también se pueden cambiar en el pie, en cualquier momento.",
+netTitle:"Red",netSub:"La instalación descarga el sistema, así que necesitamos una conexión funcionando.",
+eth:"Cable Ethernet",connected:"Conectado",connecting:"Conectando…",tapConnect:"Toca para conectar",netOk:"Conexión lista",netOkD:"Cualquier conexión sirve: cable o Wi-Fi. La descarga estimada aparece en el Resumen.",
+stTitle:"Almacenamiento",stSub:"Dónde vivirá Alpinora. El disco solo se borra tras tu confirmación en el Resumen.",
+disk:"Disco",mode:"Modo",erase:"Borrar todo el disco",alongside:"Junto al sistema actual",manual:"Particionado manual",fs:"Sistema de archivos",swap:"Swap",swapAuto:"Automático",swapPart:"Partición dedicada",swapOff:"Sin swap",hib:"Hibernación",hibD:"Guardar la sesión en el disco al hibernar",boot:"Arranque",luks:"Cifrado del disco (LUKS2)",luksD:"Pide una contraseña al encender el ordenador",
+suTitle:"Sistema y usuario",suSub:"El nombre de la máquina y tu cuenta principal.",
+hostname:"Nombre del ordenador",username:"Usuario",password:"Contraseña",passPh:"Crea una contraseña",doas:"Administrador (doas)",doasD:"Permite tareas de administración con tu contraseña",ssh:"Acceso remoto (SSH)",sshD:"Entrar en esta máquina desde otra, con clave",root:"Cuenta root",rootD:"Desactivada por defecto, como debe ser",
+needPass:"Falta crear la contraseña del usuario",needUser:"Falta el nombre de usuario",needHost:"Falta el nombre del ordenador",shortPass:"contraseña del usuario",shortUser:"nombre de usuario",shortHost:"nombre del ordenador",
+sumTitle:"Resumen",sumSub:"Cómo quedó todo después de cada paso. Toca un elemento para volver y ajustarlo.",
+cEnv:"Entorno",cLoc:"Idioma y región",cNet:"Red",cDisk:"Almacenamiento",cUser:"Usuario",cSys:"Sistema",
+applyNote:"Aplica todos los ajustes de una vez e instala Alpinora.",allOk:"Todo configurado",pending:"Falta configurar:",
+confirmTitle:"¿Borrar el disco e instalar?",confirmText:"Esto borra el disco {disk} y puede causar pérdida de datos. Comprueba que no haya nada importante sin copia.",
+installing:"Instalando Alpinora",termTitle:"Lo que se está haciendo",done:"Instalación completada. Reinicia e inicia sesión con tu usuario.",
+stg1:"Preparar el disco",stg2:"Descargar e instalar el sistema",stg3:"Entorno de escritorio",stg4:"Nix + Home Manager (OBS, btop)",stg5:"Flatpak y tienda de aplicaciones",stg6:"Controladores gráficos (OpenGL)",stg7:"Finalizar y comprobar",
+log1:"particiones creadas y formateadas",log2:"paquetes descargados de los repositorios oficiales",log3:"entorno instalado y pantalla de inicio lista",log4:"OBS y btop instalados en el perfil del usuario",log5:"Flathub configurado para el usuario",log6:"Mesa/OpenGL de 64 y 32 bits comprobados",log7:"comprobación final: todo en su lugar"}
+};
+let lang="pt";
+const t=k=>(STR[lang]&&STR[lang][k])||STR.pt[k]||k;
+const S={desktop:"kde",sysLang:"Português (Brasil)",keyboard:"ABNT2",tz:"America/Sao_Paulo",
+ net:"ethernet",disk:"nvme0n1 · 238 GB",mode:"erase",fs:"ext4",swap:"auto",hib:false,boot:"UEFI",luks:false,
+ hostname:"alpinora",username:"wilson",password:"",doas:true,ssh:false};
+let cur=0,maxVisited=0,installing=false,installDone=false,connecting="";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ico=(p,sm)=>'<svg class="ico'+(sm?" sm":"")+'" viewBox="0 0 24 24"><path d="'+p+'"/></svg>';
+const I={check:"M4 12.5l5 5L20 6.5",warn:"M12 4L2.5 20h19L12 4zM12 10v4M12 17.5h.01",cpu:"M7 7h10v10H7zM10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3",
+ram:"M3 8h18v8H3zM7 8v8M12 8v8M17 8v8",disk:"M12 4c5 0 8 1 8 2.5S17 9 12 9 4 8 4 6.5 7 4 12 4zM4 6.5V17c0 1.5 3.6 2.5 8 2.5s8-1 8-2.5V6.5M4 12c0 1.5 3.6 2.5 8 2.5s8-1 8-2.5",
+video:"M3 5h18v11H3zM9 20h6M12 16v4",fw:"M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3z",wifi:"M2 9c6-5 14-5 20 0M5.5 12.5c4-3.2 9-3.2 13 0M9 16c2-1.6 4-1.6 6 0M12 19.5h.01",
+lap:"M4 5h16v11H4zM2 20h20",desk:"M4 4h16v16H4zM4 9h16M9 9v11",globe:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z",
+user:"M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5",sys:"M4 6h16M4 12h16M4 18h16M8 4v4M15 10v4M10 16v4",dl:"M12 3v12M6 10l6 6 6-6M4 21h16",lock:"M6 11h12v10H6zM9 11V7a3 3 0 0 1 6 0v4"};
+function pending(){const p=[];if(!S.hostname.trim())p.push({k:"needHost",step:5});if(!S.username.trim())p.push({k:"needUser",step:5});if(S.password.length<4)p.push({k:"needPass",step:5});return p;}
+function stepValid(i){return i!==5||pending().length===0;}
+function renderSteps(){
+  let h="";
+  for(let i=0;i<7;i++){
+    if(i)h+='<span class="stepbar'+(i<=maxVisited?" done":"")+'"></span>';
+    const cls=i===cur?"now":(i<maxVisited||installDone?"done":"");
+    const inner=(i<maxVisited&&i!==cur)||installDone?ico(I.check,true):String(i+1);
+    h+='<button class="stepbtn '+cls+'" data-step="'+i+'" '+(i>maxVisited||installing?"disabled":"")+'><span class="dot">'+inner+'</span><span>'+t("s"+(i+1))+'</span></button>';
+  }
+  $("steps").innerHTML=h;
+  document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>go(+b.dataset.step));
+}
+function navHTML(){
+  const p=pending();
+  let left="";
+  if(cur===5&&p.length)left='<span class="note">'+ico(I.warn,true)+"<span>"+t(p[0].k)+"</span></span>";
+  if(cur===6&&!installing){
+    left=p.length?'<button class="note" id="pendGo">'+ico(I.warn,true)+"<span>"+t("pending")+" "+p.map(x=>t(x.k.replace("need","short"))).join(", ")+"</span></button>"
+      :'<span class="oknote">'+ico(I.check,true)+t("allOk")+"</span>";
+  }
+  const right=cur<6?'<button class="btn primary" id="next" '+(stepValid(cur)?"":"disabled")+">"+t("next")+" →</button>"
+    :(installing?"":'<button class="btn primary" id="apply" '+(p.length?"disabled":"")+">"+t("apply")+"</button>");
+  return '<div class="nav"><button class="btn" id="back" '+(cur===0||installing?"disabled":"")+">← "+t("back")+'</button><span class="spacer"></span>'+left+right+"</div>";
+}
+function field(label,inner){return '<div class="field"><label>'+label+"</label>"+inner+"</div>";}
+function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===val?" selected":"")+">"+esc(o[1])+"</option>").join("")+"</select>";}
+function tog(id,on,title,desc){return '<button class="toggle'+(on?" on":"")+'" id="'+id+'" role="switch" aria-checked="'+on+'"><span class="sw"></span><span><b>'+title+"</b><small>"+desc+"</small></span></button>";}
+function panel(title,sub,body){
+  return '<section class="panel active"><h1>'+title+'</h1><p class="sub">'+sub+'</p><div class="body">'+body+"</div>"+navHTML()+"</section>";
+}
+function viewWelcome(){
+  const m=[[I.lap,"mModel","Acer Aspire · notebook"],[I.cpu,"mCpu","Intel Core i5 · 8 núcleos"],[I.ram,"mRam","4 GB DDR5"],[I.disk,"mDisk","SSD NVMe · 238 GB"],
+           [I.video,"mVideo","Intel Iris Xe"],[I.fw,"mFw","UEFI · Secure Boot"],[I.wifi,"mNet","Wi-Fi + Ethernet"]];
+  return panel(t("wTitle"),t("wSub"),
+   '<div class="welcome"><div class="card lead"><p>'+t("wLead")+"</p><ul><li>"+t("w1")+"</li><li>"+t("w2")+"</li><li>"+t("w3")+"</li></ul></div>"+
+   '<div class="card machine"><h2>'+t("machine")+'</h2><div class="mgrid">'+m.map(x=>'<div class="mitem">'+ico(x[0])+"<span><b>"+t(x[1])+":</b> "+esc(x[2])+"</span></div>").join("")+"</div></div></div>");
+}
+function envCard(id,name,desc,size,def){
+  return '<button class="envcard'+(S.desktop===id?" on":"")+'" data-env="'+id+'" role="radio" aria-checked="'+(S.desktop===id)+'"><span class="check">'+ico(I.check,true)+'</span><span class="tile">'+ico(I.desk)+"</span><h2>"+name+(def?' <span class="tag">'+t("def")+"</span>":"")+"</h2><p>"+desc+'</p><span class="dl">'+ico(I.dl,true)+t("download")+": "+size+"</span></button>";
+}
+function viewEnv(){
+  return panel(t("envTitle"),t("envSub"),'<div class="envgrid">'+envCard("kde","KDE Plasma",t("kdeD"),"≈ 2,4 GB",true)+envCard("gnome","GNOME",t("gnomeD"),"≈ 1,9 GB",false)+"</div>");
+}
+function viewLocale(){
+  return panel(t("locTitle"),t("locSub"),'<div class="cols3">'+
+   field(t("sysLang"),sel("f-lang",[["Português (Brasil)","Português (Brasil)"],["English (US)","English (US)"],["Español","Español"],["Français","Français"],["Deutsch","Deutsch"]],S.sysLang))+
+   field(t("keyboard"),sel("f-kbd",[["ABNT2","ABNT2"],["US International","US International"],["US","US"],["ES","ES"],["DE","DE"]],S.keyboard))+
+   field(t("tz"),sel("f-tz",[["America/Sao_Paulo","America/Sao_Paulo"],["America/New_York","America/New_York"],["Europe/Madrid","Europe/Madrid"],["UTC","UTC"]],S.tz))+
+   '</div><p class="hint">'+t("locHint")+"</p>");
+}
+function viewNetwork(){
+  const nets=[["ethernet",t("eth"),"1 Gbps"],["CasaWiFi","CasaWiFi","Wi-Fi · sinal forte"],["Vizinho_5G","Vizinho_5G","Wi-Fi · sinal médio"]];
+  const rows=nets.map(n=>{
+    const on=S.net===n[0],busy=connecting===n[0];
+    return '<button class="netrow'+(on?" on":"")+'" data-net="'+n[0]+'">'+ico(I.wifi)+'<span class="grow"><b>'+esc(n[1])+"</b><small>"+esc(n[2])+"</small></span>"+
+      (busy?'<span class="spin"></span><small>'+t("connecting")+"</small>":on?'<span class="seal">'+ico(I.check)+"</span><small>"+t("connected")+"</small>":"<small>"+t("tapConnect")+"</small>")+"</button>";
+  }).join("");
+  return panel(t("netTitle"),t("netSub"),'<div class="netgrid"><div class="card netlist">'+rows+'</div><div class="card netstatus"><span class="big">'+ico(I.wifi)+"</span><b>"+t("netOk")+'</b><p class="hint">'+t("netOkD")+"</p></div></div>");
+}
+function viewStorage(){
+  return panel(t("stTitle"),t("stSub"),
+   '<div class="cols3">'+
+   field(t("disk"),sel("f-disk",[["nvme0n1 · 238 GB","nvme0n1 · 238 GB"],["sda · 465 GB","sda · 465 GB"]],S.disk))+
+   field(t("mode"),sel("f-mode",[["erase",t("erase")],["alongside",t("alongside")],["manual",t("manual")]],S.mode))+
+   field(t("fs"),sel("f-fs",[["ext4","ext4"],["xfs","XFS"],["btrfs","Btrfs"],["f2fs","F2FS"]],S.fs))+
+   field(t("swap"),sel("f-swap",[["auto",t("swapAuto")],["part",t("swapPart")],["off",t("swapOff")]],S.swap))+
+   field(t("boot"),sel("f-boot",[["UEFI","UEFI"],["BIOS","BIOS"]],S.boot))+
+   '<div class="field"><label>&nbsp;</label>'+tog("t-luks",S.luks,t("luks"),t("luksD"))+"</div></div>"+
+   '<div class="cols2">'+tog("t-hib",S.hib,t("hib"),t("hibD"))+'<p class="hint">'+t("stSub")+"</p></div>");
+}
+function viewSystemUser(){
+  return panel(t("suTitle"),t("suSub"),
+   '<div class="cols2"><div class="cols2" style="grid-template-columns:1fr">'+
+   field(t("hostname"),'<input id="f-host" value="'+esc(S.hostname)+'">')+
+   field(t("username"),'<input id="f-user" value="'+esc(S.username)+'">')+
+   field(t("password"),'<input id="f-pass" type="password" placeholder="'+esc(t("passPh"))+'" value="'+esc(S.password)+'">')+
+   '</div><div style="display:flex;flex-direction:column;gap:12px">'+
+   tog("t-doas",S.doas,t("doas"),t("doasD"))+tog("t-ssh",S.ssh,t("ssh"),t("sshD"))+tog("t-root",false,t("root"),t("rootD"))+"</div></div>");
+}
+function sumRows(){
+  const p=pending();
+  const rows=[
+   [I.desk,"cEnv",(S.desktop==="kde"?"KDE Plasma":"GNOME")+" · "+t("download")+" "+(S.desktop==="kde"?"≈ 2,4 GB":"≈ 1,9 GB"),1,true],
+   [I.globe,"cLoc",S.sysLang+" · "+S.keyboard+" · "+S.tz,2,true],
+   [I.wifi,"cNet",(S.net==="ethernet"?t("eth"):S.net)+" · "+t("connected"),3,true],
+   [I.disk,"cDisk",S.disk+" · "+S.fs.toUpperCase()+(S.luks?" · LUKS2":""),4,true],
+   [I.sys,"cSys",S.hostname+" · "+S.boot,5,!p.some(x=>x.k==="needHost")],
+   [I.user,"cUser",S.username+(S.doas?" · doas":"")+(S.ssh?" · SSH":""),5,p.length===0]];
+  return rows.map(r=>'<button class="sumrow" data-goto="'+r[3]+'" '+(installing?"disabled":"")+">"+ico(r[0])+'<span class="grow"><small>'+t(r[1])+"</small><b>"+esc(r[2])+'</b></span><span class="seal'+(r[4]?"":" warn")+'">'+ico(r[4]?I.check:I.warn)+"</span></button>").join("");
+}
+function viewSummary(){
+  if(installing||installDone){
+    const stages=[1,2,3,4,5,6,7].map(i=>'<div class="stage" id="stage'+i+'"><span class="dot">'+i+"</span><span>"+t("stg"+i)+"</span></div>").join("");
+    return '<section class="panel active"><h1>'+t("installing")+'</h1><p class="sub">'+t("applyNote")+'</p><div class="installgrid on">'+
+      '<div class="card stages">'+stages+'<div class="progress"><i id="bar"></i></div></div>'+
+      '<div class="term"><h2>'+t("termTitle")+'</h2><div class="lines" id="lines"></div></div></div>'+
+      '<div class="donebar" id="donebar">'+ico(I.check)+"<span>"+t("done")+'</span><span class="spacer"></span><button class="btn" id="again">'+t("again")+"</button></div></section>";
+  }
+  return panel(t("sumTitle"),t("sumSub"),
+   '<div class="sumgrid">'+sumRows()+'</div><div class="applybar"><p class="hint grow">'+t("applyNote")+"</p></div>");
+}
+const VIEWS=[viewWelcome,viewEnv,viewLocale,viewNetwork,viewStorage,viewSystemUser,viewSummary];
+function render(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  $("footkbd").value=S.keyboard;
+  renderSteps();
+  $("main").innerHTML=VIEWS[cur]();
+  bind();
+}
+function go(i){if(installing)return;cur=i;maxVisited=Math.max(maxVisited,i);render();}
+function bind(){
+  const back=$("back"),next=$("next");
+  if(back)back.onclick=()=>go(cur-1);
+  if(next)next.onclick=()=>go(cur+1);
+  document.querySelectorAll("[data-env]").forEach(b=>b.onclick=()=>{S.desktop=b.dataset.env;render();});
+  document.querySelectorAll("[data-net]").forEach(b=>b.onclick=()=>{
+    if(S.net===b.dataset.net||connecting)return;
+    connecting=b.dataset.net;render();
+    setTimeout(()=>{S.net=connecting;connecting="";render();},1100);
+  });
+  document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>go(+b.dataset.goto));
+  const on=(id,fn)=>{const el=$(id);if(el)el.onchange=el.oninput=()=>fn(el.value);};
+  on("f-lang",v=>S.sysLang=v);on("f-tz",v=>S.tz=v);
+  on("f-kbd",v=>{S.keyboard=v;$("footkbd").value=v;});
+  on("f-disk",v=>S.disk=v);on("f-mode",v=>S.mode=v);on("f-fs",v=>S.fs=v);on("f-swap",v=>S.swap=v);on("f-boot",v=>S.boot=v);
+  on("f-host",v=>{S.hostname=v;refreshNav();});
+  on("f-user",v=>{S.username=v;refreshNav();});
+  on("f-pass",v=>{S.password=v;refreshNav();});
+  const tg=(id,key)=>{const el=$(id);if(el)el.onclick=()=>{S[key]=!S[key];render();};};
+  tg("t-luks","luks");tg("t-hib","hib");tg("t-doas","doas");tg("t-ssh","ssh");
+  const root=$("t-root");if(root)root.onclick=()=>{};
+  const pend=$("pendGo");if(pend)pend.onclick=()=>go(pending()[0].step);
+  const apply=$("apply");
+  if(apply)apply.onclick=()=>{$("confirmText").textContent=t("confirmText").replace("{disk}",S.disk);$("overlay").classList.add("on");};
+  const again=$("again");
+  if(again)again.onclick=()=>{installDone=false;installing=false;render();};
+}
+function refreshNav(){
+  const next=$("next");if(next)next.disabled=!stepValid(cur);
+  const nav=document.querySelector(".nav");
+  if(nav&&cur===5){
+    const old=nav.querySelector(".note");if(old)old.remove();
+    const p=pending();
+    if(p.length){const s=document.createElement("span");s.className="note";s.innerHTML=ico(I.warn,true)+"<span>"+t(p[0].k)+"</span>";nav.insertBefore(s,nav.lastElementChild);}
+  }
+}
+$("cancel").onclick=()=>$("overlay").classList.remove("on");
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")$("overlay").classList.remove("on");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("overlay").classList.remove("on");});
+$("confirm").onclick=()=>{
+  $("overlay").classList.remove("on");
+  installing=true;installDone=false;render();
+  let i=0;
+  const tick=()=>{
+    if(i>0){const prev=$("stage"+i);prev.className="stage done";prev.querySelector(".dot").innerHTML=ico(I.check,true);}
+    if(i>=7){installing=false;installDone=true;$("bar").style.width="100%";$("donebar").classList.add("on");renderSteps();return;}
+    i++;
+    const st=$("stage"+i);st.className="stage doing";st.querySelector(".dot").innerHTML='<span class="spin" style="width:14px;height:14px;border-width:2px"></span>';
+    $("bar").style.width=Math.round((i-0.5)/7*100)+"%";
+    setTimeout(()=>{
+      const lines=$("lines");
+      if(lines)lines.innerHTML+='<div><span class="ok">✓</span> '+esc(t("stg"+i))+" — "+esc(t("log"+i))+"</div>";
+      tick();
+    },750);
+  };
+  tick();
+};
+$("lang").onchange=e=>{lang=e.target.value;document.documentElement.lang=lang==="pt"?"pt-BR":lang;render();};
+$("footkbd").onchange=e=>{S.keyboard=e.target.value;render();};
+$("theme").onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";};
+render();
+</script>
+</body>
+</html>
